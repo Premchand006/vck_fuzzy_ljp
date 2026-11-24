@@ -14,7 +14,9 @@ def lexicon_counts(texts, phrases) -> np.ndarray:
 
 
 def fit_probe(Xtr, ytr, seed=2026):
-    return LogisticRegression(C=1.0, max_iter=5000, random_state=seed).fit(np.log1p(Xtr), ytr)
+    from ..utils.weights import class_weight_mode
+    return LogisticRegression(C=1.0, max_iter=5000, random_state=seed,
+                              class_weight=class_weight_mode()).fit(np.log1p(Xtr), ytr)
 
 
 def probe_predict_proba(model, X):

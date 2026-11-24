@@ -36,7 +36,9 @@ class ANFIS:
         self.P = torch.zeros(len(self.rules_), d, requires_grad=True)
         self.b = torch.zeros(len(self.rules_), requires_grad=True)
         opt = torch.optim.Adam([self.c, self.s, self.P, self.b], lr=self.lr)
-        lossf = torch.nn.BCEWithLogitsLoss()
+        from ..utils.weights import class_weight_mode, sample_weights
+        sw = torch.tensor(sample_weights(y.numpy().astype(int), class_weight_mode()), dtype=torch.float32)
+        lossf = torch.nn.BCEWithLogitsLoss(weight=sw)
         for _ in range(self.epochs):
             opt.zero_grad()
             loss = lossf(self._forward(X), y)

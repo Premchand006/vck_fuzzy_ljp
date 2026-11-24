@@ -44,7 +44,8 @@ def main_fdt_config() -> dict:
 
 
 def make_fdt(conf: dict, **override) -> FDTClassifier:
-    c = {**conf, **override}
+    from .utils.weights import class_weight_mode
+    c = {"class_weight": class_weight_mode(), **conf, **override}
     keys = FDTClassifier().get_params().keys()
     return FDTClassifier(**{k: v for k, v in c.items() if k in keys})
 

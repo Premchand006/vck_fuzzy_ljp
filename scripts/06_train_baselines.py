@@ -25,6 +25,7 @@ from src.eval.metrics import predictive  # noqa: E402
 from src.pipeline import active_concepts, concept_data, make_fdt, save_pickle  # noqa: E402
 from src.utils.io import cfg, load_yaml, path, save_results  # noqa: E402
 from src.utils.seed import set_seed  # noqa: E402
+from src.utils.weights import class_weight_mode, sample_weights  # noqa: E402
 
 
 def logspace(spec):
@@ -80,7 +81,8 @@ def main():
     from fuzzytree import FuzzyDecisionTreeClassifier
     m, params, table = cm.select_on_dev(
         lambda fuzziness, max_depth: FuzzyDecisionTreeClassifier(fuzziness=fuzziness, max_depth=max_depth),
-        {"fuzziness": b["fuzzytree"]["fuzziness"], "max_depth": b["fuzzytree"]["max_depth"]}, Xtr, ytr, Xdv, ydv)
+        {"fuzziness": b["fuzzytree"]["fuzziness"], "max_depth": b["fuzzytree"]["max_depth"]}, Xtr, ytr, Xdv, ydv,
+        fit_kw={"sample_weight": sample_weights(ytr, class_weight_mode())})
     save_results(pd.DataFrame(table), "dev_grid_B7")
     record(rows, "B7", "fuzzytree", "concepts", m, Xdv, ydv, params, {"cx_n_rules": m.get_n_leaves()})
 

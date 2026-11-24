@@ -1,6 +1,10 @@
 # Global configuration. Every hyperparameter lives in configs/*.yaml.
 project: vck-fuzzy-ljp
 seed: 2026
+# Class weighting for EVERY trained model (FDT, ablations, B1-B10, leakage probe, InLegalBERT).
+# 'balanced' = inverse train-class frequency, w_c = n / (2 n_c), computed from TRAIN labels only.
+# Reason: train is 38% accepted, dev/test are 50/50 (docs/decisions.md, 24 Nov 2026). null = unweighted.
+class_weight: balanced
 
 dataset:
   repo_id: Exploration-Lab/IL-TUR

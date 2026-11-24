@@ -8,6 +8,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.svm import LinearSVC
 
 from ..eval.metrics import macro_f1
+from ..utils.weights import class_weight_mode, sample_weights
 
 
 def make_vectorizer(cfg: dict) -> TfidfVectorizer:
@@ -18,11 +19,13 @@ def make_vectorizer(cfg: dict) -> TfidfVectorizer:
 
 def fit_select(kind: str, Xtr, ytr, Xdv, ydv, Cs, seed=2026):
     rows, best = [], None
+    cw = class_weight_mode()
     for C in Cs:
         if kind == "lr":
-            m = LogisticRegression(C=C, max_iter=5000, solver="liblinear", random_state=seed).fit(Xtr, ytr)
+            m = LogisticRegression(C=C, max_iter=5000, solver="liblinear", random_state=seed,
+                                   class_weight=cw).fit(Xtr, ytr)
         else:
-            m = LinearSVC(C=C, random_state=seed, max_iter=20000).fit(Xtr, ytr)
+            m = LinearSVC(C=C, random_state=seed, max_iter=20000, class_weight=cw).fit(Xtr, ytr)
         f = macro_f1(ydv, m.predict(Xdv))
         rows.append({"model": kind, "C": C, "dev_macro_f1": f})
         if best is None or f > best[0] + 1e-12:
@@ -31,7 +34,9 @@ def fit_select(kind: str, Xtr, ytr, Xdv, ydv, Cs, seed=2026):
     if kind == "svm":
         # calibrated probabilities on train via 5-fold CV (monotone in decision_function for ranking)
         model = CalibratedClassifierCV(LinearSVC(C=best[2], random_state=seed, max_iter=20000),
-                                       method="sigmoid", cv=5).fit(Xtr, ytr)
+                                       method="sigmoid", cv=5).fit(Xtr, ytr, sample_weight=sample_weights(ytr, cw))
+        # sample_weight reaches both the SVMs and the sigmoid fit, so calibration does not restore the
+        # train prior (the inner LinearSVC therefore has no class_weight, to avoid double weighting)
     return model, best[2], rows
 
 

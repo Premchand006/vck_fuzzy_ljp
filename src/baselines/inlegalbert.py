@@ -13,6 +13,7 @@ from ..data.labels import get_labels
 from ..eval.metrics import macro_f1
 from ..utils.io import load_yaml, path, save_json
 from ..utils.seed import set_seed
+from ..utils.weights import class_weight_mode, class_weights
 
 
 class _DS:
@@ -88,6 +89,8 @@ def train_seed(seed: int, mc_dropout: bool = True, limit: int | None = None) -> 
     opt = torch.optim.AdamW(model.parameters(), lr=c["lr"], weight_decay=c["weight_decay"])
     total = len(dl) * c["epochs"] // c["grad_accum"]
     sch = get_linear_schedule_with_warmup(opt, int(c["warmup_ratio"] * total), total)
+    # class-weighted cross-entropy (train labels only), same rule as every other model
+    cw = torch.tensor(class_weights(data["train"][2], class_weight_mode()), dtype=torch.float32, device=device)
     scaler = torch.cuda.amp.GradScaler(enabled=c["fp16"] and device == "cuda")
     best = (-1.0, None)
     hist = []
@@ -97,7 +100,9 @@ def train_seed(seed: int, mc_dropout: bool = True, limit: int | None = None) -> 
         for step, b in enumerate(dl):
             b = {k: v.to(device) for k, v in b.items()}
             with torch.autocast(device_type="cuda", enabled=c["fp16"] and device == "cuda"):
-                loss = model(**b).loss / c["grad_accum"]
+                labels = b.pop("labels")
+                logits = model(**b).logits.float()
+                loss = torch.nn.functional.cross_entropy(logits, labels, weight=cw) / c["grad_accum"]
             scaler.scale(loss).backward()
             if (step + 1) % c["grad_accum"] == 0:
                 scaler.unscale_(opt)

@@ -70,8 +70,10 @@ class Rule:
 class FuzzyDecisionTree:
     def __init__(self, max_depth: int = 4, min_support: float = 20, purity: float = 0.90,
                  min_gain: float = 1e-4, criterion: str = "gini", alpha: float = 1.0,
-                 aggregation: str = "vote", allowed_features: Sequence[int] | None = None):
+                 aggregation: str = "vote", allowed_features: Sequence[int] | None = None,
+                 class_weight: str | None = None):
         self.max_depth, self.min_support, self.purity = max_depth, min_support, purity
+        self.class_weight = class_weight
         self.min_gain, self.criterion, self.alpha = min_gain, criterion, alpha
         self.aggregation = aggregation
         self.allowed_features = allowed_features
@@ -81,13 +83,17 @@ class FuzzyDecisionTree:
         y = np.asarray(y).astype(int)
         self.K_ = len(MF)
         self.T_ = [M.shape[1] for M in MF]
-        n = len(y)
-        self.N_total_ = float(n)
+        # Root membership = per-document class weight (1 when unweighted). Every class count N_v^c,
+        # leaf CF and the pruning cost then use weighted memberships; with class_weight=None this is
+        # exactly the unweighted tree.
+        from ..utils.weights import sample_weights
+        w0 = sample_weights(y, self.class_weight)
+        self.N_total_ = float(w0.sum())
         self._next_id = 0
         self._nodes: dict[int, Node] = {}
         allowed = set(range(self.K_)) if self.allowed_features is None else set(self.allowed_features)
         self._candidates = sorted(j for j in allowed if self.T_[j] >= 2)
-        self.root_ = self._grow(np.ones(n), set(), 0, (), MF, y)
+        self.root_ = self._grow(w0, set(), 0, (), MF, y)
         self._collapsed: set[int] = set()
         self._build_prune_path()
         return self

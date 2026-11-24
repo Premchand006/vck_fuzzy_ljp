@@ -1,0 +1,26 @@
+# Direct dependencies (resolved set frozen in env.lock). Python 3.10.
+# CPU torch:  pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+# CUDA torch (Colab already has one): pip install torch --index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1
+transformers>=4.44,<5
+accelerate
+datasets>=2.20,<4.0
+huggingface_hub
+sentence-transformers>=3,<4
+scikit-learn>=1.6,<1.7     # fuzzytree needs sklearn.utils.validation.validate_data (>=1.6)
+numpy<2
+pandas
+scipy
+pyarrow
+scikit-fuzzy
+fuzzytree
+statsmodels
+mlxtend
+spacy>=3.7,<3.8
+click
+matplotlib
+pyyaml
+tqdm
+pytest>=8,<9
+sentencepiece
+protobuf

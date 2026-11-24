@@ -1,0 +1,24 @@
+# FDT dev grid (spec §9). 4 x 3 x 3 = 36 configs, selected on dev macro-F1, ties -> fewer leaves.
+method: quantile
+T: 3
+max_depth: [2, 3, 4, 5]
+min_support: [10, 20, 50]
+purity: [0.85, 0.90, 0.95]
+criterion: gini
+alpha: 1.0
+leaf_budgets: [3, 5, 9, 17, 33]
+
+ablations:
+  A1_method: [quantile, fcm, gmm, kmeans]
+  A2_T: [2, 3, 5]
+  A3_K: [4, 8, 12, 16]
+  A6_aggregation: [vote, winner]
+  A9_criterion: [gini, entropy]
+  A10_depth: [2, 3, 4, 5]
+  A8_aggregator: [max, smooth]
+  A12_m: [3, 5, 10]
+  A7_ab: [[0, 0], [1, 0], [0, 1], [1, 1]]
+sensitivity:
+  lambda_mult: [0.5, 1.0, 2.0]
+  alpha: [0.5, 1.0, 2.0]
+  purity: [0.85, 0.90, 0.95]

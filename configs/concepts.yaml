@@ -1,0 +1,103 @@
+# Concept inventory (spec §7.3). Author-defined, no legal annotator (threat to validity, §19.4).
+# Edit ONLY on train/dev diagnostics; log every edit in docs/concept_changelog.md.
+# Freeze with `python run.py freeze-concepts` (writes docs/concepts.sha256) before the test run.
+# Excluded by design (outcome verbalisations): appeal allowed/dismissed, remanded, set aside,
+# conviction upheld/acquitted, petition rejected.
+version: v0
+concepts:
+  - id: C01
+    group: G1
+    name: State appellant
+    query: "The State or government is the appellant who filed this appeal."
+    hypothesis: "The State or a government authority is the appellant."
+    definition: "The appeal/petition is brought by the State, a government department or a statutory authority."
+  - id: C02
+    group: G1
+    name: State respondent
+    query: "The State or government authority is the respondent in this appeal."
+    hypothesis: "The State or a government authority is the respondent."
+    definition: "The State, a government department or a statutory authority is the respondent."
+  - id: C03
+    group: G1
+    name: Criminal matter
+    query: "The accused was convicted and sentenced under the Indian Penal Code."
+    hypothesis: "This case concerns a criminal conviction or sentence."
+    definition: "The dispute concerns a criminal conviction, acquittal or sentence."
+  - id: C04
+    group: G1
+    name: Service matter
+    query: "The employee was dismissed from service, promotion, seniority or pay dispute."
+    hypothesis: "This case concerns the employment or service conditions of an employee."
+    definition: "The dispute concerns employment or service conditions (dismissal, seniority, pay, promotion)."
+  - id: C05
+    group: G1
+    name: Property / tenancy
+    query: "The dispute concerns land, property, possession, tenancy or eviction."
+    hypothesis: "This case concerns land, property or tenancy."
+    definition: "The dispute concerns land, immovable property, possession or tenancy."
+  - id: C06
+    group: G1
+    name: Tax / revenue
+    query: "The assessment of income tax, excise duty, customs or sales tax."
+    hypothesis: "This case concerns tax, duty or revenue assessment."
+    definition: "The dispute concerns tax, duty or revenue assessment."
+  - id: C07
+    group: G1
+    name: Fundamental right invoked
+    query: "The petitioner claims violation of fundamental rights under Article 14, 19 or 21 of the Constitution."
+    hypothesis: "A party claims that a fundamental right under the Constitution was violated."
+    definition: "A party invokes a fundamental right under Part III of the Constitution."
+  - id: C08
+    group: G1
+    name: Procedural irregularity alleged
+    query: "It was contended that the procedure was irregular and no opportunity of hearing was given."
+    hypothesis: "The appellant argues that the procedure followed was irregular or violated natural justice."
+    definition: "The appellant alleges procedural irregularity or breach of natural justice."
+  - id: C09
+    group: G1
+    name: Delay / limitation
+    query: "The appeal was barred by limitation and there was delay in filing."
+    hypothesis: "The case involves delay or a question of limitation."
+    definition: "Delay, condonation of delay or limitation is in issue."
+  - id: C10
+    group: G1
+    name: Evidence challenge raised
+    query: "Counsel for the appellant contended that the evidence was insufficient and wrongly appreciated."
+    hypothesis: "The appellant contends that the evidence was insufficient or wrongly appreciated."
+    definition: "The appellant challenges the sufficiency or appreciation of evidence."
+  - id: C11
+    group: G1
+    name: Statutory interpretation
+    query: "The question is the interpretation and meaning of the provision of the Act."
+    hypothesis: "The case turns on the interpretation of a statutory provision."
+    definition: "The case turns on the construction of a statutory provision."
+  - id: C12
+    group: G1
+    name: Lower courts disagreed
+    query: "The High Court reversed the judgment of the trial court."
+    hypothesis: "The trial court and the High Court reached different conclusions."
+    definition: "The trial court (or first forum) and the High Court reached different conclusions."
+  - id: C13
+    group: G2
+    name: Court finds error below
+    query: "In our opinion the High Court erred and committed an error in holding."
+    hypothesis: "The court finds that the High Court committed an error."
+    definition: "The Supreme Court finds an error in the decision under appeal."
+  - id: C14
+    group: G2
+    name: Concurrent findings respected
+    query: "We see no reason to interfere with the concurrent findings of fact."
+    hypothesis: "The court declines to interfere with concurrent findings of fact."
+    definition: "The Supreme Court defers to concurrent findings of fact."
+  - id: C15
+    group: G2
+    name: Evidence held sufficient
+    query: "The evidence on record is sufficient and the prosecution has proved the case."
+    hypothesis: "The court finds the evidence on record sufficient to support the impugned decision."
+    definition: "The Supreme Court finds the evidence sufficient to support the decision below."
+  - id: C16
+    group: G2
+    name: Natural justice violated (held)
+    query: "We hold that the principles of natural justice were violated."
+    hypothesis: "The court holds that the principles of natural justice were violated."
+    definition: "The Supreme Court holds that natural justice was violated."

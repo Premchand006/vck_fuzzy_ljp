@@ -1,0 +1,14 @@
+# B9 InLegalBERT (spec §9). Run on a GPU (Colab notebook: notebooks/colab_gpu_stages.ipynb).
+model: law-ai/InLegalBERT
+max_length: 512
+truncation_side: left        # keep the LAST 512 tokens (spec §8.4)
+lr: 2.0e-5
+weight_decay: 0.01
+warmup_ratio: 0.1
+per_device_batch: 8
+grad_accum: 2                # effective batch 16
+epochs: 3
+fp16: true
+seeds: [13, 42, 2026]
+median_seed_rule: "paired tests use the seed with the median dev macro-F1 (declared in advance)"
+mc_dropout_passes: 10

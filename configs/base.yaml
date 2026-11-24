@@ -1,0 +1,67 @@
+# Global configuration. Every hyperparameter lives in configs/*.yaml.
+project: vck-fuzzy-ljp
+seed: 2026
+
+dataset:
+  repo_id: Exploration-Lab/IL-TUR
+  subdir: cjpe
+  splits:            # local name -> HF parquet prefix
+    train: single_train
+    dev: single_dev
+    test: test
+    expert: expert
+  label_map: {REJECTED: 0, ACCEPTED: 1, "0": 0, "1": 1}
+
+preprocess:
+  min_tokens: 4
+  max_sentences: 600
+  abbreviations: ["No.", "Nos.", "Ltd.", "Art.", "Arts.", "Sec.", "S.", "Ss.", "v.", "vs.", "Hon'ble",
+                  "i.e.", "e.g.", "viz.", "Mr.", "Mrs.", "Ms.", "Dr.", "Co.", "Pvt.", "Govt.", "Cr.",
+                  "Crl.", "Civ.", "Rs.", "Para.", "para.", "cl.", "Cl.", "r.", "O.", "Ors.", "Anr.",
+                  "J.", "JJ.", "C.J.", "Hon.", "etc.", "cf.", "Vol.", "p.", "pp.", "u/s."]
+
+concepts:
+  file: configs/concepts.yaml
+  encoder: BAAI/bge-base-en-v1.5
+  encoder_query_prefix: "Represent this sentence for searching relevant passages: "
+  nli: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+  m: 5                  # retrieval depth used for the main features
+  m_max: 5              # set to 10 to enable ablation A12 (doubles NLI cost)
+  smooth_tau: 0.2       # ablation A8
+  enc_batch: 128
+  encoder_max_length: 256   # tokens per sentence for retrieval (bge default 512; NLI also uses 256)
+  nli_batch: 64
+  nli_max_length: 256
+  checkpoint_every: 500
+  positions: [full, first, second]   # position audit variants computed in the same pass
+
+fuzzy:
+  default_method: quantile
+  default_T: 3
+  delta: 0.001
+  fcm_m: 2.0
+
+fdt_defaults:
+  max_depth: 4
+  min_support: 20
+  purity: 0.90
+  min_gain: 0.0001
+  criterion: gini
+  alpha: 1.0
+  aggregation: vote
+
+abstention:
+  ab_grid: [0, 0.5, 1, 2]
+  coverages: [1.0, 0.9, 0.8, 0.7, 0.5]
+  type_coverage: 0.8
+  ece_bins: 15
+
+stats:
+  bootstrap_B: 10000
+  alpha: 0.05
+
+smoke:
+  train: 200
+  dev: 100
+  test: 100
+  expert: 20

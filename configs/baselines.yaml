@@ -1,0 +1,39 @@
+# Baseline grids (spec §9-10). All selection on dev macro-F1; ties -> lower complexity.
+logreg_concepts:
+  C: {logspace: [-3, 2, 11]}
+  penalty: [l1, l2]
+  nnz_budgets: [2, 4, 8, 16]
+cart:
+  max_depth: [2, 3, 4, 5, 6, 7, 8]
+  min_samples_leaf: [5, 10, 20, 50]
+rf:
+  n_estimators: 500
+  max_features: [sqrt, 0.5]
+  min_samples_leaf: [1, 5, 10]
+hgb:
+  learning_rate: [0.05, 0.1]
+  max_depth: [3, null]
+  max_iter: 300
+fuzzytree:
+  fuzziness: [0.2, 0.5, 0.8]
+  max_depth: [3, 5, 8]
+tfidf:
+  ngram_range: [1, 2]
+  min_df: 5
+  max_df: 0.9
+  sublinear_tf: true
+  max_features: 200000
+  C: {logspace: [-2, 2, 9]}
+keyword_fdt:
+  top_k: [7, 9, 12]
+  T_range: [2, 5]
+anfis:
+  enabled: true
+  n_inputs: 4
+  n_mfs: 2
+  epochs: 200
+  lr: 0.01
+lexicon_probe:
+  phrases: ["allowed", "dismissed", "set aside", "quashed", "upheld", "affirmed", "remanded", "remitted",
+            "no merit", "devoid of merit", "acquitted", "convicted", "restored", "modified",
+            "partly allowed", "interference is called for", "no interference"]

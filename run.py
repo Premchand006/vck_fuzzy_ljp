@@ -98,7 +98,7 @@ def pack_colab(_):
                 z.write(p, p.relative_to(ROOT))
         pairs = ROOT / "features"
         for p in pairs.rglob("*.parquet"):
-            if "inlegalbert" not in p.parts:
+            if not any(part.startswith("inlegalbert") for part in p.parts):   # B9 and P9 outputs stay home
                 z.write(p, p.relative_to(ROOT))
     print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB) - upload it to Google Drive/MyDrive/vck/")
 

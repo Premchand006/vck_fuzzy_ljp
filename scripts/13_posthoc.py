@@ -298,13 +298,30 @@ def bert_diag(P, yte, ids_dv, ydv):
 
 
 # ------------------------------------------------------------------------------------------ P9
-def bert_retrained(P, yte, ids_te, dups, B, seed, tag="inlegalbert_e6"):
-    """Post-hoc 6-epoch InLegalBERT (docs/decisions.md, P9). Skipped until its outputs exist."""
+def e6_metas(tag="inlegalbert_e6"):
+    """P9 inputs, or None if none were copied yet. A partial set (missing seed / not 6 epochs) is an error:
+    P9 is never computed on a subset of seeds."""
     metas = sorted(path("features", tag, "x").parent.glob("seed*_meta.json"))
     if not metas:
-        print(f"  P9 skipped: no features/{tag}/seed*_meta.json yet (run the Colab cell first)")
-        return
+        return None
     ms = sorted((load_json(p) for p in metas), key=lambda d: d["best_dev_macro_f1"])
+    want = set(load_yaml("inlegalbert.yaml")["seeds"])
+    bad = [m["seed"] for m in ms if len(m["history"]) != 6 or m.get("tag") != tag]
+    missing = [f"seed{s}_{sp}" for s in sorted(want) for sp in ("dev", "test")
+               if not path("features", tag, f"seed{s}_{sp}.parquet").exists()]
+    if {m["seed"] for m in ms} != want or bad or missing:
+        raise SystemExit(f"P9: incomplete outputs in features/{tag}/ (seeds found {sorted(m['seed'] for m in ms)}, "
+                         f"expected {sorted(want)}; not 6 epochs: {bad}; missing files: {missing}). "
+                         "Copy all three seeds from Drive first; P9 is never run on a partial set.")
+    return ms
+
+
+def bert_retrained(P, yte, ids_te, dups, B, seed, tag="inlegalbert_e6"):
+    """Post-hoc 6-epoch InLegalBERT (docs/decisions.md, P9). Skipped until its outputs exist."""
+    ms = e6_metas(tag)
+    if ms is None:
+        print(f"  P9 skipped: no features/{tag}/seed*_meta.json yet (run notebooks/colab_p9_inlegalbert_e6.ipynb)")
+        return
     median_seed = ms[len(ms) // 2]["seed"]
     fdt = (P["p1::FDT (ours)"].to_numpy() > 0.5).astype(int)
     keep = ~np.isin(np.asarray(ids_te).astype(str), list(dups))
@@ -329,6 +346,8 @@ def bert_retrained(P, yte, ids_te, dups, B, seed, tag="inlegalbert_e6"):
 
 
 def main():
+    e6 = e6_metas()                      # fail fast on a partial P9 copy, before the long analyses run
+    print("P9 inputs:", "none yet (P9 will be skipped)" if e6 is None else f"{len(e6)} seeds, complete")
     enable_test_access("scripts/13_posthoc.py")
     c = cfg()
     B, seed = c["stats"]["bootstrap_B"], c["seed"]

@@ -20,6 +20,8 @@ if __name__ == "__main__":
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--epochs", type=int, default=None, help="POST-HOC: override the registered epoch count")
     ap.add_argument("--tag", default="inlegalbert", help="POST-HOC: output folder name (default = registered B9)")
+    ap.add_argument("--ckpt-dir", default=None,
+                    help="epoch-level checkpoint folder (e.g. on Drive); a run resumes from it. {seed} is filled in")
     a = ap.parse_args()
     seeds = a.seeds or load_yaml("inlegalbert.yaml")["seeds"]
     limit = a.limit or (64 if is_smoke() else None)
@@ -27,4 +29,5 @@ if __name__ == "__main__":
     if not torch.cuda.is_available():
         print("WARNING: no CUDA GPU - InLegalBERT on CPU takes many hours per seed. Use the Colab notebook.")
     for s in seeds:
-        print(train_seed(s, mc_dropout=not a.no_mc, limit=limit, epochs=a.epochs, tag=a.tag))
+        ck = a.ckpt_dir.format(seed=s) if a.ckpt_dir else None
+        print(train_seed(s, mc_dropout=not a.no_mc, limit=limit, epochs=a.epochs, tag=a.tag, ckpt_dir=ck))

@@ -112,3 +112,13 @@ Every result is labelled *post-hoc* in the paper and is never used to change the
 - Found during the audit: the notebook's "copy back" instruction contained a Windows path whose `\v` and `\f`
   had become control characters, which is the likely cause of the misplaced InLegalBERT files that forced the
   logged test rerun. Fixed.
+- P9 run preparation (28 Nov 2026, before the retrain):
+  - Training now has optional epoch-level checkpointing (`--ckpt-dir`, on Drive). Resume is engineering only:
+    on the PC, an uninterrupted run and one killed after epoch 1 and resumed gave bit-identical weights,
+    scheduler step and predictions (tiny BERT, CPU).
+  - The retrain has its own notebook, `notebooks/colab_p9_inlegalbert_e6.ipynb`.
+  - Script 13 refuses a partial P9 set: all three seeds, 6 epochs each, and the dev and test files.
+  - The test-access log entry at 22:08:54 is a P9 dry run. It used *copies of the registered 3-epoch B9 files*
+    to check the analysis code path. Its output was printed, not saved, and the copies were deleted. It
+    reproduced the registered B9 numbers (seed 42: test acc 0.686, predicted-accepted rate 0.287), so no new
+    information was produced.

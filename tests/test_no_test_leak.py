@@ -1,4 +1,4 @@
-"""Static check: only scripts 09-12 may unlock test/expert labels; nothing else may read the
+"""Static check: only scripts 09-13 may unlock test/expert labels; nothing else may read the
 raw label files directly."""
 import re
 from pathlib import Path
@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = {"09_final_eval.py", "10_leakage_audit.py", "11_alignment.py", "12_make_paper_assets.py"}
+ALLOWED = {"09_final_eval.py", "10_leakage_audit.py", "11_alignment.py", "12_make_paper_assets.py",
+           "13_posthoc.py"}   # 13: post-hoc analyses after the single test run (docs/decisions.md)
 
 
 def _py_files():

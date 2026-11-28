@@ -62,11 +62,16 @@ def _predict(model, ds, batch, device, mc_passes=0):
     return P, mc
 
 
-def train_seed(seed: int, mc_dropout: bool = True, limit: int | None = None) -> dict:
+def train_seed(seed: int, mc_dropout: bool = True, limit: int | None = None, epochs: int | None = None,
+               tag: str = "inlegalbert") -> dict:
+    """epochs/tag: POST-HOC override (docs/decisions.md). A non-default tag writes to
+    features/<tag>/ and models/<tag>/, so the registered B9 outputs are never overwritten."""
     import torch
     from transformers import (AutoModelForSequenceClassification, AutoTokenizer,
                               get_linear_schedule_with_warmup)
-    c = load_yaml("inlegalbert.yaml")
+    c = dict(load_yaml("inlegalbert.yaml"))
+    if epochs:
+        c["epochs"] = int(epochs)
     set_seed(seed, deterministic_torch=False)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(c["model"])
@@ -94,7 +99,7 @@ def train_seed(seed: int, mc_dropout: bool = True, limit: int | None = None) -> 
     scaler = torch.cuda.amp.GradScaler(enabled=c["fp16"] and device == "cuda")
     best = (-1.0, None)
     hist = []
-    out_dir = path("models", "inlegalbert", f"seed{seed}", "x").parent
+    out_dir = path("models", tag, f"seed{seed}", "x").parent
     for ep in range(c["epochs"]):
         model.train()
         for step, b in enumerate(dl):
@@ -127,7 +132,7 @@ def train_seed(seed: int, mc_dropout: bool = True, limit: int | None = None) -> 
         df = pd.DataFrame({"doc_id": ids, "p0": P[:, 0], "p1": P[:, 1]})
         if mc is not None:
             df["p1_mc_mean"], df["p1_mc_std"] = mc.mean(0), mc.std(0)
-        df.to_parquet(path("features", "inlegalbert", f"seed{seed}_{split}.parquet"), index=False)
-    meta = {"seed": seed, "best_epoch": best[1], "best_dev_macro_f1": best[0], "history": hist}
-    save_json(meta, path("features", "inlegalbert", f"seed{seed}_meta.json"))
+        df.to_parquet(path("features", tag, f"seed{seed}_{split}.parquet"), index=False)
+    meta = {"seed": seed, "tag": tag, "epochs": c["epochs"], "best_epoch": best[1], "best_dev_macro_f1": best[0], "history": hist}
+    save_json(meta, path("features", tag, f"seed{seed}_meta.json"))
     return meta

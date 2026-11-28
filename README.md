@@ -9,9 +9,10 @@ This repository implements the blueprint in `../Project/project.md` (v1.0, 20 No
 ## Integrity rules (non-negotiable)
 
 1. **Every number in the paper comes from `results/*.csv`.** Only `scripts/12_make_paper_assets.py` turns those CSVs into `paper/tables/*.tex` and `paper/numbers.tex`.
-2. **Test labels are locked.** `src/data/labels.py` refuses to return test/expert labels unless scripts 09–12 unlock them. `tests/test_no_test_leak.py` enforces this statically.
+2. **Test labels are locked.** `src/data/labels.py` refuses to return test/expert labels unless scripts 09–13 unlock them. `tests/test_no_test_leak.py` enforces this statically.
 3. **The test set is evaluated once.** Script 09 checks three things before it runs: the preregistration says `STATUS: COMMITTED`, the concepts are frozen (SHA), and the configs match `docs/frozen_config.json`. It then writes a lock file, and any rerun needs a logged reason.
-4. **No synthetic data.** The old project's synthetic data is not in this repository (`archive/legacy_synthetic/README.md`).
+4. **Post-hoc is labelled.** Analyses after the test run (`scripts/13_posthoc.py`) follow a plan committed in `docs/decisions.md` before they run, write only `results/posthoc_*.csv`, and are captioned *Post-hoc* in the paper.
+5. **No synthetic data.** The old project's synthetic data is not in this repository (`archive/legacy_synthetic/README.md`).
 
 ## Pipeline
 
@@ -23,6 +24,7 @@ This repository implements the blueprint in `../Project/project.md` (v1.0, 20 No
 08 dev selection: R1 abstention (a,b,λ), ablation models, 5×2cv, FREEZE
    ─► [commit docs/preregistration.md] ─► 09 FINAL TEST RUN (once) ─► 10 leakage audit ─► 11 alignment
    ─► 12 tables / figures / numbers.tex / examples ─► paper/main.tex
+   ─► 13 POST-HOC analyses P1–P9 (plan committed in docs/decisions.md before running) ─► 12 again
 ```
 
 | Task | Command | Where it runs | Rough time |
@@ -38,6 +40,7 @@ This repository implements the blueprint in `../Project/project.md` (v1.0, 20 No
 | Dev selection + freeze | `python run.py select --cv` | PC | minutes |
 | Final test run, leakage, alignment | `python run.py eval` | PC | minutes |
 | Paper assets | `python run.py assets` | PC | about 1 min |
+| Post-hoc analyses (P1–P9) + assets | `python run.py posthoc` | PC | about 5–10 min |
 | Smoke test (200/100/100 docs) | `python run.py smoke` | PC | about 15–30 min |
 
 Python: `.venv` (Python 3.10). Activate it with `.venv\Scripts\activate`, or call `.venv\Scripts\python.exe run.py <task>`.
@@ -47,7 +50,7 @@ Python: `.venv` (Python 3.10). Activate it with `.venv\Scripts\activate`, or cal
 ```
 configs/     base.yaml, concepts.yaml (frozen), fdt_grid.yaml, baselines.yaml, inlegalbert.yaml
 src/         data/ concepts/ fuzzy/ abstain/ baselines/ eval/ reporting/ utils/ pipeline.py
-scripts/     01–12 (one stage each; 09 is the only full test-label reader besides 10–12)
+scripts/     01–13 (one stage each; 09 is the only test evaluation; 10–13 read test labels for audits/reporting)
 tests/       fuzzifier, FDT (Prop. 1, crisp limit, synthetic rule, pruning), selective (Prop. 2, oracle),
              no-test-leak, concepts schema, synthetic end-to-end
 notebooks/   colab_gpu_stages.ipynb (InLegalBERT, optional GPU concept scoring, optional Tier-2 LLM)

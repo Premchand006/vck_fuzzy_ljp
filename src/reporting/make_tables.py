@@ -76,11 +76,12 @@ def t2():
         name = r"\textbf{FDT (ours)}" if r.model == "FDT (ours)" else _fmt(r.model)
         cx = "--" if pd.isna(r.complexity) else f"{int(r.complexity):,}".replace(",", "{,}")
         rows.append([name, _fmt(r.input), acc, f1, cx, _pfmt(r.mcnemar_p_vs_fdt)])
-    rows.append([r"\textit{XLNet+BiGRU [reported in ILDC]}", "text", "77.8", "--", "--", "--"])
+    rows.append([r"\textit{XLNet+BiGRU~\cite{malik2021ildc}}", r"text (ILDC\_multi)", "77.8", "--", "--", "--"])
     write_table("T2_main", ["Model", "Input", "Acc", "Macro-F1", "Size", "$p$ (McNemar vs FDT)"], rows,
                 "Main results on the ILDC test set at full coverage. Size = rules/leaves (trees; ensembles: total "
                 "leaves), non-zero coefficients (LogReg). InLegalBERT: mean$\\pm$std over 3 seeds; McNemar uses "
-                "the median-dev seed. The last row is reported in [2], not re-run.", "tab:main", star=True)
+                "the median-dev seed. The last row is the published figure of~\\cite{malik2021ildc}, trained on "
+                "the larger ILDC\\_multi split; it was not re-run and is not directly comparable.", "tab:main", star=True)
 
 
 # ---------------------------------------------------------------------------------- T3
@@ -129,7 +130,9 @@ def t5():
         rows.append([_fmt(r["factor"]), _fmt(r["level"]), _fmt(r["acc"], pct=True), _fmt(r["macro_f1"], pct=True),
                      _fmt(int(r["n_rules"])) if pd.notna(r["n_rules"]) else "--", _fmt(au)])
     write_table("T5_ablations", ["Factor", "Level", "Acc", "Macro-F1", "\\#Rules", "AURC"], rows,
-                "Ablations (one factor changed from the dev-selected configuration; all on test, computed once). "
+                "Ablations (one factor changed from the dev-selected grid configuration; A1--A12 and sensitivity "
+                "rows are refit \\emph{without} the dev-selected weakest-link pruning, hence 9 rather than 7 rules; "
+                "all on test, computed once). "
                 "AURC uses $S_{\\mathrm{typed}}$ for A7 and sensitivity rows, $S_{\\mathrm{marg}}$ otherwise.",
                 "tab:ablations", colspec="llrrrr", star=True)
 
@@ -237,13 +240,17 @@ def numbers_tex(H=None):
         for _, r in H.iterrows():
             mac(f"Hyp{r['H']}diff", f"{r['diff']:+.3f}", f"hypotheses.csv, H={r['H']}, diff")
             mac(f"Hyp{r['H']}pholm", _pfmt(r["p_holm"]), f"hypotheses.csv, H={r['H']}, p_holm")
+    from .posthoc_tables import extra_macros, posthoc_macros
+    extra_macros(mac)
+    posthoc_macros(mac)
     p = path("paper", "numbers.tex")
     p.write_text("\n".join(out) + "\n", encoding="utf-8")
     print("[numbers]", p)
 
 
 def all_tables():
-    for f in (t1, t2, t3, t4, t5, t6, t7, t8):
+    from .posthoc_tables import t10_dedup, t11_dominance
+    for f in (t1, t2, t3, t4, t5, t6, t7, t8, t10_dedup, t11_dominance):
         try:
             f()
         except Exception as e:  # noqa: BLE001

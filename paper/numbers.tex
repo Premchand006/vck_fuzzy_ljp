@@ -55,3 +55,84 @@
 \newcommand{\HypHSevenpholm}{1.000}  % hypotheses.csv, H=H7, p_holm
 \newcommand{\HypHSevenbdiff}{+0.000}  % hypotheses.csv, H=H7b, diff
 \newcommand{\HypHSevenbpholm}{1.000}  % hypotheses.csv, H=H7b, p_holm
+\newcommand{\AccFDTGOne}{52.3}  % leakage.csv, FDT, G1 only (full text), acc
+\newcommand{\AccFDTFirstHalf}{53.7}  % leakage.csv, FDT, G1+G2 (first half), acc
+\newcommand{\AccFDTSecondHalf}{64.5}  % leakage.csv, FDT, G1+G2 (second half), acc
+\newcommand{\AccLexicon}{60.1}  % leakage.csv, outcome lexicon only, acc
+\newcommand{\FDTconcepts}{2}  % interpretability.csv, n_concepts_used
+\newcommand{\FDTdepth}{2}  % interpretability.csv, depth
+\newcommand{\AccEightyFDT}{66.2}  % selective.csv, FDT (ours) | S_marg, acc@80
+\newcommand{\ECEFDT}{0.029}  % selective.csv, FDT (ours) | S_marg, ece
+\newcommand{\AccEightyLR}{66.2}  % selective.csv, Sparse LogReg | max prob, acc@80
+\newcommand{\ECELR}{0.033}  % selective.csv, Sparse LogReg | max prob, ece
+\newcommand{\AccEightyBERT}{72.2}  % selective.csv, InLegalBERT | max prob, acc@80
+\newcommand{\ECEBERT}{0.214}  % selective.csv, InLegalBERT | max prob, ece
+\newcommand{\ShareConflict}{88}  % abstention_types.csv, conflict, share
+\newcommand{\ErrConflict}{48}  % abstention_types.csv, conflict, error
+\newcommand{\ErrPredicted}{34}  % abstention_types.csv, predicted, error
+\newcommand{\SpotPrec}{63}  % concept_spotcheck.csv, mean relevant
+\newcommand{\NDupTest}{40}  % posthoc_dedup.csv, n_dups
+\newcommand{\AccDedupFDT}{63.5}  % posthoc_dedup.csv, model=FDT (ours), acc_dedup
+\newcommand{\AccOnDupsFDT}{57.5}  % posthoc_dedup.csv, model=FDT (ours), acc_on_dups
+\newcommand{\AccDedupTFIDFLR}{63.5}  % posthoc_dedup.csv, model=TF-IDF + LogReg, acc_dedup
+\newcommand{\AccOnDupsTFIDFLR}{97.5}  % posthoc_dedup.csv, model=TF-IDF + LogReg, acc_on_dups
+\newcommand{\AccDedupTFIDFSVM}{64.0}  % posthoc_dedup.csv, model=TF-IDF + LinearSVM, acc_dedup
+\newcommand{\AccOnDupsTFIDFSVM}{97.5}  % posthoc_dedup.csv, model=TF-IDF + LinearSVM, acc_on_dups
+\newcommand{\AccDedupBERT}{68.4}  % posthoc_dedup.csv, model=InLegalBERT, acc_dedup
+\newcommand{\AccOnDupsBERT}{72.5}  % posthoc_dedup.csv, model=InLegalBERT, acc_on_dups
+\newcommand{\DaccDedupTFIDFLR}{+0.0}  % posthoc_dedup.csv, model=TF-IDF + LogReg, dacc
+\newcommand{\DaccDedupTFIDFLRCI}{[-3.1, +3.0]}  % posthoc_dedup.csv, model=TF-IDF + LogReg, dacc CI
+\newcommand{\DaccDedupBERT}{+4.9}  % posthoc_dedup.csv, model=InLegalBERT, dacc
+\newcommand{\DaccDedupBERTCI}{[+1.9, +8.1]}  % posthoc_dedup.csv, model=InLegalBERT, dacc CI
+\newcommand{\NDupDevSplit}{27}  % posthoc_neardup_docs.csv, split=dev, count
+\newcommand{\DupSameLabelDev}{100.0}  % posthoc_neardup_docs.csv, split=dev, mean same_label_as_train
+\newcommand{\NDupTestSplit}{40}  % posthoc_neardup_docs.csv, split=test, count
+\newcommand{\DupSameLabelTest}{97.5}  % posthoc_neardup_docs.csv, split=test, mean same_label_as_train
+\newcommand{\AccCThirteenOnly}{63.3}  % posthoc_dominance.csv, LogReg on C13 only, test_acc
+\newcommand{\AccGOneOnlyLR}{53.6}  % posthoc_dominance.csv, G1 only, test_acc
+\newcommand{\AccAllButCThirteen}{53.8}  % posthoc_dominance.csv, all but C13, test_acc
+\newcommand{\AccBestGOneSingle}{54.9}  % posthoc_dominance.csv, max over G1 single concepts, test_acc
+\newcommand{\AgreeFDTCThirteen}{94.5}  % posthoc_dominance.csv, C13 > dev threshold, agreement_with_fdt
+\newcommand{\DAurcCrisp}{+0.047}  % posthoc_fuzzy_crisp.csv, row 0, d_aurc
+\newcommand{\DAurcCrispCI}{[+0.029, +0.065]}  % posthoc_fuzzy_crisp.csv, row 0, CI
+\newcommand{\DAccCrisp}{-0.1}  % posthoc_fuzzy_crisp.csv, row 0, d_acc (points)
+\newcommand{\DAccCrispCI}{[-1.3, +1.1]}  % posthoc_fuzzy_crisp.csv, row 0, d_acc CI
+\newcommand{\AurcCrispAlt}{0.336}  % posthoc_fuzzy_crisp.csv, row 0, aurc_alt
+\newcommand{\DAurcWinner}{+0.066}  % posthoc_fuzzy_crisp.csv, row 1, d_aurc
+\newcommand{\DAurcWinnerCI}{[+0.042, +0.089]}  % posthoc_fuzzy_crisp.csv, row 1, CI
+\newcommand{\DAccWinner}{-0.1}  % posthoc_fuzzy_crisp.csv, row 1, d_acc (points)
+\newcommand{\DAccWinnerCI}{[-0.5, +0.4]}  % posthoc_fuzzy_crisp.csv, row 1, d_acc CI
+\newcommand{\AurcWinnerAlt}{0.355}  % posthoc_fuzzy_crisp.csv, row 1, aurc_alt
+\newcommand{\AurcFuzzyUnpruned}{0.289}  % posthoc_fuzzy_crisp.csv, aurc_fuzzy_vote
+\newcommand{\NDistinctCrisp}{9}  % posthoc_fuzzy_crisp.csv, n_distinct_scores_alt
+\newcommand{\NDistinctFuzzy}{1{,}515}  % posthoc_fuzzy_crisp.csv, n_distinct_scores_fuzzy
+\newcommand{\HOneMatchedDiff}{+0.004}  % posthoc_h1_matched.csv, diff
+\newcommand{\HOneMatchedCI}{[-0.008, +0.016]}  % posthoc_h1_matched.csv, CI
+\newcommand{\HOneMatchedBudgets}{3, 5, 9}  % posthoc_h1_matched.csv, budgets
+\newcommand{\CVFoneFDT}{66.0}  % posthoc_cv.csv, model=FDT, cv_f1_mean
+\newcommand{\CVFoneSDFDT}{1.3}  % posthoc_cv.csv, model=FDT, cv_f1_sd
+\newcommand{\CVFoneLR}{67.0}  % posthoc_cv.csv, model=Sparse LogReg, cv_f1_mean
+\newcommand{\CVFoneSDLR}{1.2}  % posthoc_cv.csv, model=Sparse LogReg, cv_f1_sd
+\newcommand{\CVFoneCART}{66.2}  % posthoc_cv.csv, model=CART, cv_f1_mean
+\newcommand{\CVFoneSDCART}{1.0}  % posthoc_cv.csv, model=CART, cv_f1_sd
+\newcommand{\CVFoneRF}{67.1}  % posthoc_cv.csv, model=Random Forest, cv_f1_mean
+\newcommand{\CVFoneSDRF}{1.0}  % posthoc_cv.csv, model=Random Forest, cv_f1_sd
+\newcommand{\FiveTwoPLR}{0.026}  % posthoc_cv.csv, model=Sparse LogReg, 5x2cv_p
+\newcommand{\FiveTwoPCART}{0.945}  % posthoc_cv.csv, model=CART, 5x2cv_p
+\newcommand{\FiveTwoPRF}{0.290}  % posthoc_cv.csv, model=Random Forest, 5x2cv_p
+\newcommand{\AlignAnyBase}{92.9}  % posthoc_alignment.csv, any1, base_rate
+\newcommand{\AlignConsBase}{59.7}  % posthoc_alignment.csv, consensus3, base_rate
+\newcommand{\AlignConsFDT}{71.8}  % posthoc_alignment.csv, consensus3, fdt prec
+\newcommand{\AlignConsRandom}{59.7}  % posthoc_alignment.csv, consensus3, random prec
+\newcommand{\AlignConsLast}{73.6}  % posthoc_alignment.csv, consensus3, last prec
+\newcommand{\AlignConsDiffCI}{[+3.0, +20.5]}  % posthoc_alignment.csv, consensus3, prec vs random, CI
+\newcommand{\AlignConsP}{0.004}  % posthoc_alignment.csv, consensus3, prec vs random, p_greater
+\newcommand{\AlignROneFDT}{39.1}  % posthoc_alignment.csv, rank1, fdt prec
+\newcommand{\AlignROneRandom}{37.0}  % posthoc_alignment.csv, rank1, random prec
+\newcommand{\AlignROneLast}{72.7}  % posthoc_alignment.csv, rank1, last prec
+\newcommand{\PermAccMean}{48.8}  % posthoc_permutation.csv, mean test_acc
+\newcommand{\PermAccMax}{55.0}  % posthoc_permutation.csv, max test_acc
+\newcommand{\NPerm}{20}  % posthoc_permutation.csv, rows
+\newcommand{\BertPredAcc}{28.7}  % posthoc_bert.csv, median seed, test_pred_accepted_rate
+\newcommand{\BertConf}{89.5}  % posthoc_bert.csv, median seed, mean_confidence
+\newcommand{\BertNLastEpoch}{2}  % posthoc_bert.csv, count best_is_last_epoch

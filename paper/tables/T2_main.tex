@@ -1,7 +1,7 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Main results on the ILDC test set at full coverage. Size = rules/leaves (trees; ensembles: total leaves), non-zero coefficients (LogReg). InLegalBERT: mean$\pm$std over 3 seeds; McNemar uses the median-dev seed. The last row is reported in [2], not re-run.}
+\caption{Main results on the ILDC test set at full coverage. Size = rules/leaves (trees; ensembles: total leaves), non-zero coefficients (LogReg). InLegalBERT: mean$\pm$std over 3 seeds; McNemar uses the median-dev seed. The last row is the published figure of~\cite{malik2021ildc}, trained on the larger ILDC\_multi split; it was not re-run and is not directly comparable.}
 \label{tab:main}
 \begin{tabular}{lrrrrr}
 \toprule
@@ -19,7 +19,7 @@ fuzzytree (soft FDT) & concepts & 62.6 & 61.9 & 32 & 0.272 \\
 Keyword-FDT & keywords & 58.7 & 57.9 & 7 & 0.004 \\
 ANFIS (top-4) & concepts & 63.0 & 62.3 & 16 & 0.519 \\
 InLegalBERT & last 512 tokens & 68.1$\pm$0.5 & 66.8$\pm$0.4 & 110{,}000{,}000 & $<$0.001 \\
-\textit{XLNet+BiGRU [reported in ILDC]} & text & 77.8 & -- & -- & -- \\
+\textit{XLNet+BiGRU~\cite{malik2021ildc}} & text (ILDC\_multi) & 77.8 & -- & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table*}

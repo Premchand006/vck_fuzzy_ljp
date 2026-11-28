@@ -12,6 +12,7 @@ Tasks
   select           08 dev selection + freeze (add --cv for 5x2cv)
   eval             09 final test evaluation (ONCE), 10 leakage, 11 alignment
   assets           12 tables, figures, numbers.tex, examples
+  posthoc          13 post-hoc analyses P1-P9 (plan in docs/decisions.md), then 12
   paper            compile paper/main.pdf (needs a LaTeX install, e.g. MiKTeX)
   reproduce        train -> select -> assets (re-uses existing features; eval lock respected)
   smoke            full pipeline on 200/100/100 docs under smoke/ (needs data downloaded)
@@ -52,6 +53,7 @@ TASKS = {
     "select": lambda a: sh(S("08_dev_selection.py"), *a),
     "eval": lambda a: (sh(S("09_final_eval.py"), *a), sh(S("10_leakage_audit.py")), sh(S("11_alignment.py"))),
     "assets": lambda a: sh(S("12_make_paper_assets.py")),
+    "posthoc": lambda a: (sh(S("13_posthoc.py")), sh(S("12_make_paper_assets.py"))),
 }
 
 

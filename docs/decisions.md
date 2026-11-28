@@ -103,3 +103,12 @@ Every result is labelled *post-hoc* in the paper and is never used to change the
   (consensus) and, separately, rank1 sentences of any expert; FDT vs random (1000 draws) vs last-k.
 - P7 permutation null: FDT refit on 20 label permutations of train.
 - P8 InLegalBERT diagnostics: best epoch per seed, predicted-accepted rate, mean confidence, ECE.
+- P9 (added 28 Nov 2026, before any retrained model exists): InLegalBERT retrained with 6 epochs instead of 3
+  (`scripts/07_train_inlegalbert.py --epochs 6 --tag inlegalbert_e6`, Colab), best epoch still chosen on dev,
+  same seeds and median-dev seed rule. Outputs go to `features/inlegalbert_e6/`; the registered B9 files are never
+  touched. Reported per seed and for the median-dev seed: test accuracy, macro-F1, ECE, predicted-accepted rate,
+  exact McNemar and paired-bootstrap accuracy difference vs the FDT, on the full and the de-duplicated test set.
+  It is a post-hoc robustness check of H5, not a replacement for it.
+- Found during the audit: the notebook's "copy back" instruction contained a Windows path whose `\v` and `\f`
+  had become control characters, which is the likely cause of the misplaced InLegalBERT files that forced the
+  logged test rerun. Fixed.

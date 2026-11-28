@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{\emph{Post-hoc.} Where the concept signal lives: single-concept and concept-group models (fit on train).}
+\label{tab:dominance}
+\begin{tabular}{lrrr}
+\toprule
+Inputs (class-weighted LogReg) & Dev acc & Test acc & Test F1 \\
+\midrule
+LogReg on C13 only & 64.0 & 63.3 & 62.6 \\
+LogReg on C10 only (best G1) & 51.6 & 54.9 & 53.0 \\
+LogReg on G1 only & 53.4 & 53.6 & 53.6 \\
+LogReg on G2 only & 64.0 & 63.3 & 62.7 \\
+LogReg on all but C13 & 53.0 & 53.8 & 53.8 \\
+LogReg on all concepts & 64.4 & 62.7 & 62.2 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{\emph{Post-hoc.} Test results without the 40 test judgments that have a near-duplicate (TF-IDF cosine $\ge 0.9$, vectoriser fit on train text only) in the training split. $\Delta$Acc: model $-$ FDT on the de-duplicated set; McNemar vs the FDT on the same set.}
+\label{tab:dedup}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Acc (all) & Acc (dedup) & F1 (dedup) & Acc (dups) & $\Delta$Acc & McNemar $p$ \\
+\midrule
+FDT (ours) & 63.3 & 63.5 & 63.2 & 57.5 & -- & -- \\
+Majority & 49.8 & 49.4 & 33.1 & 62.5 & -14.1 & $<$0.001 \\
+TF-IDF + LogReg & 64.4 & 63.5 & 62.5 & 97.5 & +0.0 & 1.000 \\
+TF-IDF + LinearSVM & 64.9 & 64.0 & 63.8 & 97.5 & +0.5 & 0.768 \\
+Sparse LogReg & 63.0 & 63.2 & 62.6 & 57.5 & -0.3 & 0.657 \\
+CART & 63.6 & 63.7 & 62.8 & 60.0 & +0.2 & 0.844 \\
+Random Forest & 63.7 & 63.8 & 63.0 & 62.5 & +0.3 & 0.773 \\
+HistGradBoost & 63.2 & 63.4 & 63.0 & 57.5 & -0.1 & 0.929 \\
+fuzzytree (soft FDT) & 62.6 & 62.7 & 62.1 & 60.0 & -0.8 & 0.224 \\
+Keyword-FDT & 58.7 & 58.4 & 57.7 & 70.0 & -5.1 & 0.002 \\
+ANFIS (top-4) & 63.0 & 63.0 & 62.5 & 60.0 & -0.5 & 0.435 \\
+InLegalBERT & 68.6 & 68.4 & 67.1 & 72.5 & +4.9 & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{table}

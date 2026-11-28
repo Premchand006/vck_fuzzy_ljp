@@ -2,6 +2,7 @@
 
   python scripts/07_train_inlegalbert.py                 # seeds from configs/inlegalbert.yaml
   python scripts/07_train_inlegalbert.py --seeds 13 --no-mc
+  python scripts/07_train_inlegalbert.py --epochs 6 --tag inlegalbert_e6   # POST-HOC, separate outputs
 """
 import argparse
 import sys
@@ -17,6 +18,8 @@ if __name__ == "__main__":
     ap.add_argument("--seeds", nargs="+", type=int, default=None)
     ap.add_argument("--no-mc", action="store_true", help="skip MC-dropout (cut-list item 3)")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--epochs", type=int, default=None, help="POST-HOC: override the registered epoch count")
+    ap.add_argument("--tag", default="inlegalbert", help="POST-HOC: output folder name (default = registered B9)")
     a = ap.parse_args()
     seeds = a.seeds or load_yaml("inlegalbert.yaml")["seeds"]
     limit = a.limit or (64 if is_smoke() else None)
@@ -24,4 +27,4 @@ if __name__ == "__main__":
     if not torch.cuda.is_available():
         print("WARNING: no CUDA GPU - InLegalBERT on CPU takes many hours per seed. Use the Colab notebook.")
     for s in seeds:
-        print(train_seed(s, mc_dropout=not a.no_mc, limit=limit))
+        print(train_seed(s, mc_dropout=not a.no_mc, limit=limit, epochs=a.epochs, tag=a.tag))

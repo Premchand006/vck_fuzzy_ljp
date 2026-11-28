@@ -1,6 +1,6 @@
 # Pre-registration: hypotheses and analysis plan
 
-STATUS: DRAFT
+STATUS: COMMITTED
 
 > **How to commit:** after `python run.py select` (script 08), check that every section below matches
 > `docs/frozen_config.json`. Change the line above to `STATUS: COMMITTED`, fill in the date and authors,

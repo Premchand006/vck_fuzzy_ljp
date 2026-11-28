@@ -1,0 +1,48 @@
+{
+  "timestamp": "2026-11-28T12:49:02",
+  "config_hash": "16f19be1b93f",
+  "concepts_sha": "47c5c1900b2567d839167598b7c512dc01eb408b9a0606eb139c82936db73653",
+  "fdt_main_sha": "d5a7b9ef6b4f4f771e211b2baf104096a77d79ffeba4d4e9352c71a94299e5d2",
+  "abstainer": {
+    "a": 0,
+    "b": 0,
+    "lambda": 766.2536150757581,
+    "k75": 0.0412490573029988,
+    "nu25": 0.4282727814875701
+  },
+  "fdt_config": {
+    "method": "quantile",
+    "T": 3,
+    "criterion": "gini",
+    "alpha": 1.0,
+    "min_gain": 0.0001,
+    "aggregation": "vote",
+    "delta": 0.001,
+    "seed": 2026,
+    "features": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "max_depth": 2,
+    "min_support": 10,
+    "purity": 0.85,
+    "selected_collapsed": [
+      1
+    ],
+    "selected_n_leaves": 7
+  }
+}

@@ -1,0 +1,3 @@
+H,statement,direction,diff,ci_lo,ci_hi,p_test,n_docs,git_commit,config_hash,concepts_sha,data_revision,smoke,timestamp
+H7,hit(FDT) - hit(random) > 0,greater,1.8181818181824254e-05,-0.04238181818181817,0.03058227272727273,0.4688,55,9e447e5-dirty,16f19be1b93f,47c5c1900b25,d16219ad0423,0,2026-11-28T12:54:27
+H7b,hit(FDT) - hit(last) > 0,greater,0.0,-0.05454545454545454,0.05454545454545454,0.6546,55,9e447e5-dirty,16f19be1b93f,47c5c1900b25,d16219ad0423,0,2026-11-28T12:54:27

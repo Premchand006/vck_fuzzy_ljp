@@ -2,10 +2,10 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-data/
-features/
-models/
-smoke/
+/data/
+/features/
+/models/
+/smoke/
 results/logs/
 figures/*.png
 paper/*.aux
@@ -15,3 +15,4 @@ paper/*.blg
 paper/*.out
 paper/*.pdf
 .ipynb_checkpoints/
+colab_bundle.zip

@@ -1,0 +1,6 @@
+H,statement,direction,diff,ci_lo,ci_hi,margin,p_greater,p_less,p_two_sided,p_test,fdt_rules,rule_condition_met,mcnemar_p,git_commit,config_hash,concepts_sha,data_revision,smoke,timestamp
+H1,FDT macro-F1 > CART macro-F1 at matched leaves (mean over budgets),greater,0.007882547617379743,-0.0035032898558737856,0.019682860611292142,0.0,0.0872,0.9128,0.1744,0.0872,,,,9e447e5-dirty,16f19be1b93f,47c5c1900b25,d16219ad0423,0,2026-11-28T12:50:28
+H2,Acc(FDT) - Acc(RF) > -0.05 with <= 32 rules,greater,-0.0039551746868820015,-0.01713909030982208,0.009228740936058077,-0.05,0.0,1.0,0.607,0.0,7.0,True,,9e447e5-dirty,16f19be1b93f,47c5c1900b25,d16219ad0423,0,2026-11-28T12:50:28
+H3,AURC(S_typed) - AURC(S_marg) < 0,less,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,,,,9e447e5-dirty,16f19be1b93f,47c5c1900b25,d16219ad0423,0,2026-11-28T12:50:28
+H4,"AURC(FDT,S_typed) - AURC(LogReg-on-concepts) < 0",less,-0.0036200215964503624,-0.019311898387424847,0.011663278588267682,0.0,0.6665,0.3335,0.667,0.3335,,,,9e447e5-dirty,16f19be1b93f,47c5c1900b25,d16219ad0423,0,2026-11-28T12:50:28
+H5,Acc(InLegalBERT) - Acc(FDT) > 0 (exact McNemar),greater,0.052076466710613056,0.021753460777851008,0.082399472643375,0.0,0.0004,0.9996,0.0008,0.0007652089717243119,,,0.0007652089717243119,9e447e5-dirty,16f19be1b93f,47c5c1900b25,d16219ad0423,0,2026-11-28T12:50:28

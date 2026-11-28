@@ -1,0 +1,2 @@
+n_rules,mean_rule_len,wmean_rule_len,n_concepts_used,n_conditions,depth,explanation_size_tau>0.1,fidelity_to_inlegalbert,CART_complexity,Sparse LogReg_complexity,git_commit,config_hash,concepts_sha,data_revision,smoke,timestamp
+7,1.8571428571428572,1.6300904042705606,2,6,2,1.7435728411338167,0.6446934739617667,4,8,9e447e5-dirty,16f19be1b93f,47c5c1900b25,d16219ad0423,0,2026-11-28T12:50:28

@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Leakage audit: G1 (case-profile) vs G1+G2 (court-reasoning) concepts, first vs second half of the judgment, and an outcome-lexicon probe (test).}
+\label{tab:leakage}
+\begin{tabular}{llrrr}
+\toprule
+Features & Model & Acc & Macro-F1 & $\Delta$Acc vs full \\
+\midrule
+G1+G2 (full text) & FDT & 63.3 & 63.0 & +0.0 \\
+G1+G2 (full text) & Sparse LogReg & 63.0 & 62.4 & +0.0 \\
+G1+G2 (full text) & Random Forest & 63.7 & 62.9 & +0.0 \\
+G1 only (full text) & FDT & 52.3 & 52.3 & -11.1 \\
+G1 only (full text) & Sparse LogReg & 52.3 & 52.3 & -10.7 \\
+G1 only (full text) & Random Forest & 52.2 & 51.1 & -11.5 \\
+G1+G2 (first half) & FDT & 53.7 & 53.1 & -9.7 \\
+G1+G2 (first half) & Sparse LogReg & 53.5 & 53.5 & -9.5 \\
+G1+G2 (first half) & Random Forest & 53.4 & 51.6 & -10.3 \\
+G1+G2 (second half) & FDT & 64.5 & 64.2 & +1.1 \\
+G1+G2 (second half) & Sparse LogReg & 65.1 & 63.8 & +2.1 \\
+G1+G2 (second half) & Random Forest & 64.9 & 64.0 & +1.1 \\
+outcome lexicon only & LogReg & 60.1 & 59.4 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

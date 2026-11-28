@@ -1,0 +1,47 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Ablations (one factor changed from the dev-selected configuration; all on test, computed once). AURC uses $S_{\mathrm{typed}}$ for A7 and sensitivity rows, $S_{\mathrm{marg}}$ otherwise.}
+\label{tab:ablations}
+\begin{tabular}{llrrrr}
+\toprule
+Factor & Level & Acc & Macro-F1 & \#Rules & AURC \\
+\midrule
+main & dev-selected & 63.3 & 63.0 & 7 & 0.283 \\
+A1 peaks & quantile & 63.3 & 63.0 & 9 & 0.289 \\
+A1 peaks & fcm & 63.0 & 62.3 & 9 & 0.299 \\
+A1 peaks & gmm & 62.9 & 62.2 & 9 & 0.293 \\
+A1 peaks & kmeans & 63.0 & 62.3 & 9 & 0.303 \\
+A2 terms T & 2 & 63.3 & 62.7 & 4 & 0.287 \\
+A2 terms T & 3 & 63.3 & 63.0 & 9 & 0.289 \\
+A2 terms T & 5 & 63.4 & 62.9 & 25 & 0.285 \\
+A3 \#concepts & 4 & 63.3 & 63.0 & 9 & 0.296 \\
+A3 \#concepts & 8 & 63.3 & 63.0 & 9 & 0.296 \\
+A3 \#concepts & 12 & 63.3 & 63.0 & 9 & 0.289 \\
+A3 \#concepts & 16 & 63.3 & 63.0 & 9 & 0.289 \\
+A5 fuzzy vs crisp & crisp (argmax terms) & 63.3 & 63.0 & 9 & 0.336 \\
+A6 aggregation & single winner & 63.3 & 62.9 & 9 & 0.355 \\
+A9 impurity & entropy & 63.3 & 63.0 & 9 & 0.289 \\
+A10 depth & 2 & 63.3 & 63.0 & 9 & 0.289 \\
+A10 depth & 3 & 63.1 & 62.8 & 27 & 0.292 \\
+A10 depth & 4 & 62.0 & 61.7 & 81 & 0.298 \\
+A10 depth & 5 & 62.5 & 62.3 & 239 & 0.301 \\
+A8 aggregator & smooth & 62.8 & 62.2 & 9 & 0.274 \\
+A12 retrieval m & m3 & 64.1 & 63.9 & 9 & 0.289 \\
+sensitivity alpha & 0.5 & 63.3 & 63.0 & 9 & 0.289 \\
+sensitivity alpha & 1.0 & 63.3 & 63.0 & 9 & 0.289 \\
+sensitivity alpha & 2.0 & 63.3 & 63.0 & 9 & 0.289 \\
+sensitivity beta & 0.85 & 63.3 & 63.0 & 9 & 0.289 \\
+sensitivity beta & 0.9 & 63.3 & 63.0 & 9 & 0.289 \\
+sensitivity beta & 0.95 & 63.3 & 63.0 & 9 & 0.289 \\
+A7 abstention components & (a,b)=(0,0) dev-best & 63.3 & 63.0 & 7 & 0.283 \\
+A7 abstention components & (a,b)=(1,0) & 63.3 & 63.0 & 7 & 0.283 \\
+A7 abstention components & (a,b)=(0,1) & 63.3 & 63.0 & 7 & 0.333 \\
+A7 abstention components & (a,b)=(1,1) & 63.3 & 63.0 & 7 & 0.333 \\
+A7 abstention components & (a,b)=(0,0) dev-best & 63.3 & 63.0 & 7 & 0.283 \\
+sensitivity lambda & x0.5 & 63.3 & 63.0 & 7 & 0.283 \\
+sensitivity lambda & x1.0 & 63.3 & 63.0 & 7 & 0.283 \\
+sensitivity lambda & x2.0 & 63.3 & 63.0 & 7 & 0.283 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Matched complexity: FDT pruned to $\le L$ leaves vs CART with max\_leaf\_nodes $=L$ on identical concepts (test).}
+\label{tab:matched}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$L$ & FDT leaves & FDT Acc & FDT F1 & CART leaves & CART Acc & CART F1 & $p$ \\
+\midrule
+3 & 3 & 63.1 & 62.7 & 3.000 & 63.6 & 62.6 & 0.451 \\
+5 & 5 & 63.2 & 62.9 & 5.000 & 63.6 & 62.6 & 0.569 \\
+9 & 9 & 63.3 & 63.0 & 9.000 & 63.3 & 62.2 & 1.000 \\
+17 & 9 & 63.3 & 63.0 & 17.000 & 62.6 & 62.0 & 0.323 \\
+33 & 9 & 63.3 & 63.0 & 33.000 & 61.3 & 61.3 & 0.062 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -54,3 +54,52 @@ recorded here. Lines prefixed `[auto, <script>]` are appended by scripts.
 - [auto, 05_train_fdt] Dev-selected FDT: D=3, n_min=10, beta=0.85, leaves after dev pruning=19, dev macro-F1=0.6159
 
 - [auto, 05_train_fdt] Dev-selected FDT: D=2, n_min=10, beta=0.85, leaves after dev pruning=7, dev macro-F1=0.6438
+
+## Test-run record and post-test audit (28 Nov 2026)
+
+**Actual timeline (from file mtimes and `results/logs/`; reported as-is in the paper):**
+- 12:13 InLegalBERT outputs copied to `features/inlegalbert/`; 12:15 script 08 run (dev only).
+- 12:22:16 `docs/preregistration.md` set to `STATUS: COMMITTED`. **It was not git-committed before the
+  test run**, and its date/author fields were left blank. Its hypothesis/analysis content is unchanged
+  from git commit 656ec3c/9e447e5 (only the STATUS line differs), so the *plan* predates the test run,
+  but the commit that would prove the status change does not exist. The paper says so.
+- 12:22:22 first test run (09, 10, 11); 12:42 script 12 (assets).
+- 12:48:53 script 08 re-run (dev only) because the InLegalBERT files had not been found by the first
+  run; `models/fdt_main.pkl` unchanged (hash checked by 09). 12:49:19 test rerun with
+  `--force` (logged in `results/logs/test_reruns.log`); 10 and 11 re-run.
+- **Bug found by the audit:** script 12 had not been re-run after the rerun, so every table, figure,
+  `numbers.tex` and `results/hypotheses.csv` came from the first run (no InLegalBERT, H5 missing from the
+  Holm family). Script 12 was re-run on 28 Nov; Holm is now over all 8 rows as registered. No model,
+  prediction or test metric changed.
+- **Bug found by the audit:** `.gitignore` entry `data/` also ignored `src/data/` (label lock,
+  preprocessing incl. the ILDC artefact fix, loaders). Anchored to `/data/` (and `/features/`,
+  `/models/`, `/smoke/`); `src/data/` is now committed.
+
+**Audit findings that change the paper's framing (all from already-computed test results):**
+- The dev-selected FDT uses 2 concepts (C13, C04); the rule base is essentially a threshold on C13.
+- R1: dev selected (a, b) = (0, 0), so S_typed is identical to S_marg and H3's difference is 0 by
+  construction (a null result, reported as such). Contribution C2 is reworded accordingly.
+- H7/H7b: the union of the five experts' rank1-5 sentences has more sentences than the document for
+  most documents, so random sentences hit 98% of the time; the pre-registered H7 test cannot discriminate.
+- InLegalBERT: best epoch = last epoch for 2 of 3 seeds (under-trained); it predicts "accepted" for 29%
+  of a 50/50 test set.
+- Ablation rows (A1-A12, sensitivity) were fitted from the dev-best grid configuration *without* the
+  dev-selected weakest-link pruning (9 leaves vs 7), so "one factor changed" holds relative to the
+  unpruned tree. Disclosed in the T5 caption.
+
+**Post-hoc analysis plan — written and committed BEFORE running `scripts/13_posthoc.py`.**
+Every result is labelled *post-hoc* in the paper and is never used to change the main model.
+- P1 near-duplicates: TF-IDF (fit on train text only, label-free) cosine >= 0.9 between a dev/test
+  document and any train document; report the fraction with the same label, and every model's test
+  accuracy / macro-F1 on the de-duplicated test set with exact McNemar vs the FDT.
+- P2 concept dominance: class-weighted LogReg on each single concept, on G1 only, G2 only, all but C13
+  (train-fit, test-scored); agreement of the FDT with a dev-thresholded C13 rule.
+- P3 fuzzy vs crisp: paired bootstrap (B = 10,000, seed 2026) of the test AURC and accuracy difference
+  between A5 (crisp) and the matching fuzzy model (A1_quantile, same unpruned base); same for A6 (winner).
+- P4 strictly matched H1: H1's statistic restricted to the budgets where the FDT actually has L leaves.
+- P5 stability: repeated stratified 5-fold CV (2 repeats) on train U dev, and Dietterich's 5x2cv t-test,
+  FDT vs CART / LogReg / RF (the 5x2cv listed in the README was never run).
+- P6 alignment redesign (exploratory): expert-salient set = sentences marked by >= 3 of 5 experts
+  (consensus) and, separately, rank1 sentences of any expert; FDT vs random (1000 draws) vs last-k.
+- P7 permutation null: FDT refit on 20 label permutations of train.
+- P8 InLegalBERT diagnostics: best epoch per seed, predicted-accepted rate, mean confidence, ECE.

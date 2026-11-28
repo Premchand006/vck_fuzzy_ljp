@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Pre-registered hypotheses (one-sided tests in the registered direction; Holm-corrected).}
+\label{tab:hypotheses}
+\begin{tabular}{lp{3.2in}rrrl}
+\toprule
+H & Pre-registered statement & $d$ & 95\% CI & $p_{\mathrm{Holm}}$ & Supported \\
+\midrule
+H1 & FDT macro-F1 $>$ CART macro-F1 at matched leaves (mean over budgets) & +0.008 & [-0.004, +0.020] & 0.436 & no \\
+H2 & Acc(FDT) - Acc(RF) $>$ -0.05 with $\le$ 32 rules & -0.004 & [-0.017, +0.009] & $<$0.001 & yes \\
+H3 & AURC(S\_typed) - AURC(S\_marg) $<$ 0 & +0.000 & [+0.000, +0.000] & 1.000 & no \\
+H4 & AURC(FDT,S\_typed) - AURC(LogReg-on-concepts) $<$ 0 & -0.004 & [-0.019, +0.012] & 1.000 & no \\
+H5 & Acc(InLegalBERT) - Acc(FDT) $>$ 0 (exact McNemar) & +0.052 & [+0.022, +0.082] & 0.005 & yes \\
+H6 & Acc(FDT,G1+G2) - Acc(FDT,G1) $>$ 0.05 & +0.111 & [+0.079, +0.142] & $<$0.001 & yes \\
+H7 & hit(FDT) - hit(random) $>$ 0 & +0.000 & [-0.042, +0.031] & 1.000 & no \\
+H7b & hit(FDT) - hit(last) $>$ 0 & +0.000 & [-0.055, +0.055] & 1.000 & no \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,2 @@
+H,statement,direction,diff,ci_lo,ci_hi,margin,p_greater,p_less,p_two_sided,p_test,git_commit,config_hash,concepts_sha,data_revision,smoke,timestamp
+H6,"Acc(FDT,G1+G2) - Acc(FDT,G1) > 0.05",greater,0.11074489123269604,0.07910349373764003,0.14238628872775216,0.05,0.0001,0.9999,0.0,0.0001,9e447e5-dirty,16f19be1b93f,47c5c1900b25,d16219ad0423,0,2026-11-28T12:51:39

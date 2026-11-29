@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Pre-registered hypotheses: one-sided tests in the registered direction, Holm-corrected over all eight. $d$: effect (accuracy and F1 as fractions).}
+\label{tab:hyp}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{llrcrl}
+\toprule
+& Registered claim & $d$ & 95\% CI & $p_{\mathrm{Holm}}$ & Hold? \\
+\midrule
+H1 & FDT F1 $>$ CART F1, matched leaves & +0.008 & [-0.004, +0.020] & 0.436 & no \\
+H2 & FDT acc.\ within 5 pts of RF ($\le$32 rules) & -0.004 & [-0.017, +0.009] & $<$0.001 & yes \\
+H3 & typed score lowers AURC vs margin & +0.000 & [+0.000, +0.000] & 1.000 & no \\
+H4 & FDT AURC $<$ sparse LogReg AURC & -0.004 & [-0.019, +0.012] & 1.000 & no \\
+H5 & InLegalBERT acc.\ $>$ FDT acc. & +0.052 & [+0.022, +0.082] & 0.005 & yes \\
+H6 & G2 adds $>$5 pts over G1 alone & +0.111 & [+0.079, +0.142] & $<$0.001 & yes \\
+H7 & evidence hits experts more than random & +0.000 & [-0.042, +0.031] & 1.000 & no \\
+H7b & evidence hits experts more than last-$k$ & +0.000 & [-0.055, +0.055] & 1.000 & no \\
+\bottomrule
+\end{tabular}
+\end{table}

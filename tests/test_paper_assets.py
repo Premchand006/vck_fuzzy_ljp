@@ -32,6 +32,22 @@ def test_result_macros_in_paper_are_generated():
     assert not missing, missing
 
 
+FUZZ = ROOT / "paper" / "fuzz2027"
+
+
+@pytest.mark.skipif(not (FUZZ / "numbers_fuzz.tex").exists(), reason="run scripts/14_fuzz2027_paper.py first")
+def test_fuzz2027_paper_uses_only_generated_macros():
+    body = re.sub(r"(?<!\\)%.*", "", (FUZZ / "main.tex").read_text(encoding="utf-8")).replace("\\\\", " ")
+    defined = set(_defined()) | set(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}",
+                                               (FUZZ / "numbers_fuzz.tex").read_text(encoding="utf-8")))
+    own = set(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}", body))
+    used = set(re.findall(r"\\([A-Z][A-Za-z]*)", body))
+    missing = sorted(used - defined - own - LATEX - {"IEEEoverridecommandlockouts"})
+    assert not missing, missing
+    assert (FUZZ / "numbers.tex").read_text(encoding="utf-8") == NUMBERS.read_text(encoding="utf-8"), \
+        "paper/fuzz2027/numbers.tex is stale: rerun scripts/14_fuzz2027_paper.py"
+
+
 def test_posthoc_scripts_never_overwrite_registered_outputs():
     src = (ROOT / "scripts" / "13_posthoc.py").read_text(encoding="utf-8")
     written = set(re.findall(r"save_results\([^,]+,\s*\"([^\"]+)\"\)", src))

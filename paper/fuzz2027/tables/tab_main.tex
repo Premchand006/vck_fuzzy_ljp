@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\caption{Test results on ILDC ($n=1{,}517$). Acc, macro-F1 and Acc (dedup) in \%; dedup drops the 40 test cases that have a near-duplicate in train. AURC: area under the risk--coverage curve (lower is better); Acc@80: accuracy on the 80\% most confident cases (dev threshold); ECE: expected calibration error. Size: rules or leaves (trees, ensembles: total leaves), non-zero coefficients (linear models), parameters (InLegalBERT). $p$: exact McNemar test against the FDT. InLegalBERT rows use the median-dev seed (3-ep.\ mean over seeds: 68.1$\pm$0.5). $^\dagger$Post-hoc retraining. $^\ddagger$Published figure, trained on the larger ILDC\_multi split; not re-run, not comparable.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Model & Input & Size & Acc & F1 & Acc (dedup) & AURC & Acc@80 & ECE & $p$ \\
+\midrule
+\textbf{FDT (ours)} & concepts & 7 & 63.3 & 63.0 & 63.5 & 0.283 & 66.2 & 0.029 & -- \\
+Sparse LogReg & concepts & 8 & 63.0 & 62.4 & 63.2 & 0.287 & 66.2 & 0.033 & 0.657 \\
+CART & concepts & 4 & 63.6 & 62.6 & 63.7 & 0.310 & 63.6 & 0.035 & 0.769 \\
+Random forest & concepts & 118k & 63.7 & 62.9 & 63.8 & 0.297 & 65.4 & 0.043 & 0.634 \\
+Gradient boosting & concepts & 524 & 63.2 & 62.8 & 63.4 & 0.283 & 65.0 & 0.052 & 0.930 \\
+Soft binary FDT~\cite{fuzzytree} & concepts & 32 & 62.6 & 61.9 & 62.7 & 0.301 & 65.1 & 0.040 & 0.272 \\
+ANFIS (4 concepts) & concepts & 16 & 63.0 & 62.3 & 63.0 & -- & -- & -- & 0.519 \\
+Keyword FDT (after~\cite{mukhopadhyay2025}) & keywords & 7 & 58.7 & 57.9 & 58.4 & -- & -- & -- & 0.004 \\
+TF-IDF + LogReg & text & 200k & 64.4 & 63.4 & 63.5 & -- & -- & -- & 0.526 \\
+TF-IDF + linear SVM & text & -- & 64.9 & 64.7 & 64.0 & -- & -- & -- & 0.340 \\
+InLegalBERT, 3 ep.\ (registered) & text & 110M & 68.6 & 67.1 & 68.4 & 0.201 & 72.2 & 0.214 & $<$0.001 \\
+Majority class & -- & -- & 49.8 & 33.2 & 49.4 & -- & -- & -- & $<$0.001 \\
+\midrule
+InLegalBERT, 6 ep.$^\dagger$ & text & 110M & 69.3 & 69.0 & 69.3 & -- & -- & 0.250 & $<$0.001 \\
+\textit{XLNet+BiGRU}~\cite{malik2021ildc} & text$^\ddagger$ & -- & 77.8 & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}

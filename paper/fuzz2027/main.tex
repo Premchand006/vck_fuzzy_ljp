@@ -1,0 +1,426 @@
+% FUZZ-IEEE 2027 submission (IEEEtran conference, double-blind). Compile with pdfLaTeX + BibTeX.
+% NUMBER-PROVENANCE RULE: every result number comes from numbers.tex (scripts/12) or
+% tables/*.tex and figures/*.pdf (scripts/14_fuzz2027_paper.py), all generated from results/*.csv.
+% Design constants (K=16, m=5, T=3, B=10,000, 3 seeds, cosine 0.9, >=3 of 5 experts) are
+% configuration, not results. Post-hoc analyses (plan committed before they ran; docs/decisions.md)
+% are labelled as such in the text.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{cite}
+\input{numbers.tex}
+\input{numbers_fuzz.tex}
+\graphicspath{{figures/}}
+\newtheorem{proposition}{Proposition}
+% Fill in after review (keep anonymous for submission):
+\newcommand{\RepoLink}{an anonymised repository (link given to the chairs)}
+
+\begin{document}
+
+\title{What Does a Fuzzy Concept Bottleneck Read?\\
+An Audited Study of Abstaining Judgment Prediction\\ on Indian Supreme Court Cases}
+
+\author{\IEEEauthorblockN{Anonymous Authors}
+\IEEEauthorblockA{Submitted for double-blind review}}
+
+\maketitle
+
+\begin{abstract}
+Models that predict court outcomes should expose their reasoning and should be able to decline a
+case. We study a fuzzy concept bottleneck on ILDC, a public benchmark of Supreme Court of India
+judgments. A frozen retrieve-then-verify stack scores 16 legal concepts per judgment and links each
+score to a supporting sentence. A multiway fuzzy decision tree over Low/Medium/High terms of these
+scores makes the prediction, and its class memberships rank cases for abstention. The tree selected
+on the development set has \FDTrules{} rules over \FDTconcepts{} concepts and reaches \AccFDT\% test
+accuracy. This matches crisp concept models and, once near-duplicates of training cases are removed,
+TF-IDF baselines; a fine-tuned InLegalBERT is more accurate (\AccInLegalBERT\%). The fuzzy contribution
+sits in the graded memberships. Replacing them with crisp terms leaves accuracy unchanged but raises
+the area under the risk--coverage curve by \DAurcCrisp{} (95\% CI \DAurcCrispCI). Pre-registered
+rule-conflict and evidence signals add nothing to the membership margin. Because every step is
+inspectable, we can see what the model reads: one court-reasoning concept, ``the court finds an
+error below'', carries almost all of the signal, and the 12 case-profile concepts together reach only
+\AccGOneOnlyLR\%. The audit also finds three defects in the public data release that affect any model
+evaluated on it.
+\end{abstract}
+
+\begin{IEEEkeywords}
+fuzzy decision trees, concept bottleneck models, selective prediction, abstention, legal judgment
+prediction, interpretability
+\end{IEEEkeywords}
+
+\section{Introduction}
+Legal judgment prediction (LJP) maps the text of a case to its outcome. On the Indian Legal Documents
+Corpus (ILDC)~\cite{malik2021ildc}, the most accurate models are fine-tuned
+transformers~\cite{paul2022inlegalbert,nigam2025nyayaanumana}. They give no account of an individual
+prediction and they answer every case, including the ones they get wrong, with similar confidence.
+Neural predictors are now common in other decision settings too, such as electricity-market price
+estimation~\cite{kanakadhurga2025spot} and motor drive control~\cite{ishwarya2024pmsm}. If a lawyer is expected to check a model's output, a few points of accuracy are worth less than two
+other properties: a decision layer that can be read and verified, and the option to abstain with a
+stated reason.
+
+Fuzzy rule-based classifiers offer both. Linguistic rules over graded terms can be read directly,
+and the degree to which a case satisfies competing rules gives a confidence signal that supports a
+reject option~\cite{nojima2016reject,nojima2023reject}. Fuzzy and neuro-fuzzy controllers remain in use
+in engineering for this reason~\cite{balamurugan2023wec}. A recent comparison for adaptive cruise
+control found that a shallow neural network was faster and more accurate, while an ANFIS controller
+gave interpretable rule-based responses~\cite{nivedhitha2025acc}; the same trade-off is studied here
+for legal text. Fuzzy models of court outcomes exist, but they
+use small private datasets with keyword or questionnaire inputs~\cite{mukhopadhyay2025,bagherian2021,hudon2025}
+and have not been compared with strong text models on a public benchmark. Whether fuzziness helps in
+that setting, and if so in which part of the pipeline, is an open question~\cite{hullermeier2015}.
+
+We build a fuzzy concept bottleneck for ILDC and evaluate it under a pre-registered protocol.
+Following Medvedeva et al.~\cite{medvedeva2023rethinking,medvedeva2023doitright}, we treat the task as
+outcome categorisation and make no forecasting claim: ILDC removes only the decision section, so the
+court's own analysis stays in the input~\cite{malik2021ildc}. An interpretable model lets us ask
+which part of that input it relies on, and we report the answer as a finding. The contributions are:
+\begin{enumerate}
+\item A complete fuzzy concept bottleneck for ILDC, with label-free concept scoring, a multiway fuzzy
+decision tree (FDT) over strong fuzzy partitions, and membership-based abstention
+(Fig.~\ref{fig:pipeline}). It is compared at
+matched complexity with crisp concept models, text classifiers and InLegalBERT.
+\item Evidence on where fuzziness helps. The FDT is as accurate as its crisp counterparts, and graded
+memberships give it a much better risk--coverage ranking than crisp terms or a single winning rule.
+Two pre-registered rule-level abstention signals do not improve on the margin.
+\item An audit protocol for interpretable LJP: concept-group and text-position leakage tests,
+single-concept dominance, de-duplication, a label-permutation null and expert alignment. On ILDC it
+shows that the concept signal is almost entirely one court-reasoning concept, and it exposes three
+defects in the public data release.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_pipeline.pdf}
+\caption{The fuzzy concept bottleneck. The tree sees only the 16 concept scores, so every prediction
+can be traced to rules, terms and evidence sentences.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Related Work}
+\textit{LJP on Indian cases.} ILDC~\cite{malik2021ildc}, now part of IL-TUR~\cite{joshi2024iltur},
+pairs Supreme Court of India judgments with binary outcomes and includes a \NExpert{}-document subset with
+expert-marked explanatory sentences. Later work adds larger corpora and instruction-tuned
+models~\cite{nigam2025nyayaanumana}, generated explanations~\cite{nigam2024predex} and, in a recent
+poster, LLM reasoning with abstention~\cite{phukon2026nyaya}. AnnoCaseLaw provides expert annotations
+for explainable LJP on US cases~\cite{sesodia2025annocaselaw}. Staliunaite et al.\ erase legal
+concepts from European Court of Human Rights outcome models and find that performance barely changes,
+which suggests that such models are not grounded in legal reasoning~\cite{staliunaite2024}. Our
+dominance analysis reaches a related conclusion by a different route.
+
+\textit{Fuzzy and rule-based legal models.} Mukhopadhyay et al.\ learn fuzzy decision trees with TSK
+inference on 185 intellectual-property cases represented by TF-IDF keywords~\cite{mukhopadhyay2025}.
+Other systems use expert-designed rules~\cite{bagherian2021} or a Mamdani system feeding a random
+forest~\cite{hudon2025}. Mumford et al.\ combine an expert factor model with factors ascribed by
+machine learning~\cite{mumford2023}.
+
+\textit{Concept bottlenecks for text.} Concept bottleneck models~\cite{koh2020cbm} predict from
+human-readable intermediate concepts. Text versions use linear heads over LLM-scored
+concepts~\cite{ludan2023tbm,sun2024cbllm}. CLMN learns fuzzy-logic rules over concept embeddings but
+concatenates them with the text representation~\cite{yang2025clmn}. In our model the fuzzy rule layer
+makes the prediction from the concept scores alone.
+
+\textit{Selective prediction and reject options.} Risk--coverage analysis~\cite{geifman2017selective}
+has been applied to case outcome classification~\cite{santosh2024selective}. Fuzzy classifiers have a
+long tradition of reject options that separate ambiguity from lack of
+evidence~\cite{dubuisson1993reject,nojima2016reject,nojima2023reject}; our typed abstention score
+tests that separation on legal text.
+
+\section{Task and Data}\label{sec:data}
+Given the text $d$ of a judgment with its decision section removed, the task is to predict whether
+the appeal or petition was accepted ($y=1$) or rejected ($y=0$). We use the IL-TUR release of ILDC
+(single-label split): \NTrain{} training, \NDev{} development and \NTest{} test judgments, plus the
+\NExpert{}-document expert subset for alignment. The training split is \TrainPctAccepted\% accepted; development and
+test are balanced. Training documents that share an identifier or normalised text with a held-out
+document are removed. All selection uses the development split, and the test split was evaluated
+once.
+
+\textit{Three defects in the public release.} (i) The IL-TUR development split contains the entire
+test set: every test identifier and text recurs in it. We drop those documents and use the original
+ILDC development documents; selecting on the released split would tune on test. (ii) The text has
+systematic substitutions in which the first three characters of lowercase ``co?'' and ``no?'' tokens
+were replaced by ``company'' and ``number'' (e.g., ``the companyrt does number sit''). This corrupts
+negation. We reverse the substitutions deterministically, using no labels and only training-split word
+statistics, and give the cleaned text to every model. (iii) Post hoc, we found that \NDupTestSplit{}
+test and \NDupDevSplit{} development judgments have a near-duplicate in the training split (TF-IDF
+cosine $\ge 0.9$, often the same judgment with and without a headnote). Of these, \DupSameLabelTest\%
+(test) and \DupSameLabelDev\% (development) carry the same label as their training copy. Exact-match
+de-duplication misses them. We keep the registered test set and also report results without them.
+
+\section{Method}
+\subsection{Concept scoring: retrieve, then verify}
+The inventory has $K=16$ author-defined concepts, each with a retrieval query $q_k$ and a natural
+language inference (NLI) hypothesis $h_k$. Twelve are case-profile concepts (group G1: party types,
+area of law, arguments raised, disagreement between the courts below) and four describe the Supreme
+Court's own reasoning (group G2, e.g., C13 ``the court finds that the High Court committed an
+error''). Phrases that state the outcome, such as ``appeal allowed'', are excluded by design. A
+sentence encoder (bge-base) selects the $m=5$ sentences $\mathcal{S}_k(d)$ most similar to $q_k$, and an
+NLI model (DeBERTa-v3-base) gives each one a signed support $a_{ik}=p^{\mathrm{ent}}_{ik}-p^{\mathrm{con}}_{ik}$.
+The concept score and its evidence sentence are
+\begin{equation}
+z_k(d)=\tfrac12\bigl(1+\max_{i\in\mathcal{S}_k(d)}a_{ik}\bigr),\qquad
+e_k(d)=\arg\max_{i\in\mathcal{S}_k(d)}a_{ik}.
+\end{equation}
+Neither model is trained on our data and neither sees a label. The tree receives only $z(d)$, so the
+bottleneck is complete. In a spot-check of 200 retrieved evidence sentences, \SpotPrec\% stated the
+concept about the case at hand. The inventory was frozen (SHA-256 hash) before the test run.
+
+\subsection{Fuzzification}
+Each $z_k$ is covered by $T=3$ triangular terms (Low, Medium, High) whose peaks sit at the training
+quantiles $0.05$, $0.5$ and $0.95$, with shoulders at both ends. The result is a strong (Ruspini)
+partition~\cite{ruspini1969}, $\sum_t A_{k,t}(z)=1$ for every $z$. Fig.~\ref{fig:partitions} shows the
+partitions of the two concepts the final tree uses. Most scores lie in $[0.5,1]$: a score below
+$0.5$ occurs only when contradiction outweighs entailment for every retrieved sentence.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_partitions.pdf}
+\caption{Top: the strong fuzzy partitions of C13 and C04 (peaks at training quantiles). Bottom:
+share of each class's training cases per score bin (width 0.02). Rejected cases pile up near
+$z=0.5$ on C13 (no retrieved sentence supports ``error below''), and accepted cases near $z=1$. The
+C04 distributions are almost identical. The axis starts at 0.3; \NBelowAxis{} training case lies
+below it.}
+\label{fig:partitions}
+\end{figure}
+
+\subsection{Multiway fuzzy decision tree}
+A node $v$ holds a membership $\mu_v(x)$ for each training case. Splitting $v$ on concept $j$ creates
+one child per term, with the product t-norm $\mu_{v,t}(x)=\mu_v(x)A_{j,t}(z_j(x))$. Splits maximise the
+fuzzy Gini gain over unused concepts~\cite{yuan1995fdt,janikow1998fdt}. The root membership of a case
+is the inverse training frequency of its class, so all counts are class-balanced. Each leaf $\ell$
+stores a Laplace-smoothed class distribution $p_\ell$, a certainty factor
+$\mathrm{CF}_\ell=2p_\ell(\hat c_\ell)-1$ and a fuzzy support $N_\ell$, and reads as the rule
+``IF $z_{j_1}$ is $A_{j_1,t_1}$ AND \dots\ THEN $\hat c_\ell$''. Its firing strength is
+$\tau_\ell(x)=\prod_{(j,t)\in\mathrm{path}(\ell)}A_{j,t}(z_j(x))$.
+
+\begin{proposition}[Partition of unity]
+If every split is a full multiway split over a strong partition, then $\sum_\ell\tau_\ell(x)=1$ for all $x$.
+\end{proposition}
+\begin{proof}
+Splitting leaf $v$ replaces $\tau_v$ by $\{\tau_vA_{j,t}\}_t$, whose sum is $\tau_v$. Induction on the
+number of splits gives the claim; pruning reverses a split.
+\end{proof}
+All rules vote: the class memberships $\mu_c(x)=\sum_\ell\tau_\ell(x)\,p_\ell(c)$ sum to one, so they
+need no normalisation. Weakest-link pruning on the fuzzy misclassification cost gives a nested
+sequence of trees, from which we take rule budgets $L$ for matched-complexity comparisons.
+
+\subsection{Abstention}
+\begin{proposition}[Binary equivalence]
+If $\mu_0+\mu_1=1$, the margin $|\mu_1-\mu_0|$, the maximum membership and the negative entropy are
+strictly increasing functions of $|\mu_1-\tfrac12|$. They induce the same ranking of cases and hence
+identical risk--coverage curves.
+\end{proposition}
+Both propositions are elementary. We state them because they fix what the abstention experiments can
+show: with two classes, any further signal has to come from outside the class memberships. We test
+two such signals taken from the rule base. The conflict signal is
+$\kappa(x)=\min(m_0,m_1)/(\max(m_0,m_1)+\epsilon)$ with
+$m_c=\max_{\ell:\hat c_\ell=c}\tau_\ell(x)\mathrm{CF}_\ell$; it is high when strong rules for both
+classes fire. The evidence signal is $\nu(x)=n(x)/(n(x)+\lambda)$ with $n(x)=\sum_\ell\tau_\ell(x)N_\ell$
+and $\lambda$ the development median; it is low when the case falls in thinly supported regions. The
+typed score is
+\begin{equation}
+S_{\mathrm{typed}}(x)=|\mu_1-\mu_0|\,(1-\kappa)^{a}\,\nu^{b},\qquad a,b\in\{0,\tfrac12,1,2\},
+\end{equation}
+with $(a,b)$ chosen on development AURC; $(a,b)=(0,0)$ is the plain margin. Each abstained case is
+labelled \emph{conflict}, \emph{low evidence} or \emph{low margin} by development-set quantiles of
+$\kappa$ and $\nu$, and is reported with the rules that fired.
+
+\section{Experimental Setup}\label{sec:setup}
+\textit{FDT selection.} We searched 36 configurations (maximum depth 2--5, minimum leaf support
+10/20/50, purity stop 0.85/0.90/0.95) on development macro-F1, preferring fewer leaves on ties, and
+chose the pruning level the same way.
+
+\textit{Baselines.} Majority class; TF-IDF with logistic regression or a linear SVM; sparse logistic
+regression, CART, random forest and gradient boosting on the same 16 concepts; a soft binary-split
+fuzzy tree~\cite{fuzzytree}; a keyword-input FDT that follows the input design
+of~\cite{mukhopadhyay2025} (a re-implementation, not a reproduction); ANFIS on the four most
+informative concepts; and InLegalBERT~\cite{paul2022inlegalbert} fine-tuned on the last 512 tokens
+for 3 epochs with 3 seeds (median-development seed reported). Every trained model uses
+inverse-training-frequency class weights. Hyperparameters, abstention parameters and coverage
+thresholds are all set on the development split.
+
+\textit{Metrics and statistics.} We report accuracy, macro-F1, rule count, the area under the
+risk--coverage curve (AURC), accuracy at fixed coverage and expected calibration error (ECE, 15 bins).
+Eight hypotheses (Table~\ref{tab:hyp}) were registered with their tests before the test run: exact
+McNemar tests and paired bootstrap ($B=10{,}000$), one-sided in the registered direction, Holm-corrected
+over all eight.
+
+\textit{Protocol deviations.} We disclose two. The registration file's ``committed'' status line was
+set just before the test run but placed under version control only afterwards; its analysis content
+is unchanged from the earlier versioned draft. The test evaluation was rerun once, because the first
+run did not find the InLegalBERT outputs; nothing else changed and both runs are logged. Analyses
+marked \emph{post hoc} were written into a committed plan after the test run and before they were
+computed. They are not corrected for multiplicity and did not change the model.
+
+\input{tables/tab_main.tex}
+
+\section{Results}
+\subsection{Accuracy}
+The selected FDT has \FDTrules{} rules of mean length \FDTrulelen{} over \FDTconcepts{} concepts
+(Fig.~\ref{fig:tree}) and reaches \AccFDT\% accuracy and \FoneFDT\% macro-F1 (Table~\ref{tab:main}).
+No concept model differs from it significantly, and neither do the two TF-IDF models
+(\AccTFIDFLogReg\% and \AccTFIDFLinearSVM\%). The FDT is non-inferior to a 500-tree random forest on the
+same concepts within the registered 5-point margin (H2, $d=\HypHTwodiff$, $p_{\mathrm{Holm}}$ \HypHTwopholm).
+InLegalBERT is more accurate at \AccInLegalBERT\% (H5, $d=\HypHFivediff$, $p_{\mathrm{Holm}}=\HypHFivepholm$).
+Its best epoch was the last one for \BertNLastEpoch{} of 3 seeds, so we retrained it post hoc for 6
+epochs. The best epochs were then \BertSixBestEpochs{}, and the gap to the FDT grew slightly to
+\BertSixDaccFull{} points (95\% CI \BertSixDaccFullCI; \BertSixDaccDedup{} without near-duplicates).
+
+\textit{Near-duplicates (post hoc).} Fig.~\ref{fig:dedup} separates the \NDupTest{} test judgments that
+have a training near-duplicate from the rest. The TF-IDF logistic regression is right on
+\AccOnDupsTFIDFLR\% of the duplicates and the FDT on \AccOnDupsFDT\%. On the remaining cases the two are
+tied at \AccDedupTFIDFLR\% and \AccDedupFDT\% (difference \DaccDedupTFIDFLR{} points, 95\% CI
+\DaccDedupTFIDFLRCI). The small lead of the text baselines on the full test set therefore comes from
+memorised duplicates. InLegalBERT's lead survives de-duplication (\DaccDedupBERT{} points, CI
+\DaccDedupBERTCI).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_dedup.pdf}
+\caption{Post hoc: test accuracy on the \NDupTest{} judgments with a training near-duplicate (squares)
+and on the other \NDedupRest{} (circles). Bag-of-words models recall the duplicates; concept models do not.}
+\label{fig:dedup}
+\end{figure}
+
+\subsection{Where fuzziness helps}
+It does not help accuracy. The registered H1 (FDT against CART at matched leaf budgets) is not
+supported ($d=\HypHOnediff$ macro-F1, $p_{\mathrm{Holm}}=\HypHOnepholm$). Restricted post hoc to the
+budgets the FDT actually reaches (\HOneMatchedBudgets{} leaves), the difference is \HOneMatchedDiff{}
+(95\% CI \HOneMatchedCI). In repeated 5-fold cross-validation on training and development data (post
+hoc), the FDT reaches \CVFoneFDT{}$\pm$\CVFoneSDFDT\% macro-F1, CART \CVFoneCART{}$\pm$\CVFoneSDCART\%
+($5{\times}2$cv~\cite{dietterich1998tests} $p=\FiveTwoPCART$) and sparse logistic regression
+\CVFoneLR{}$\pm$\CVFoneSDLR\% ($p=\FiveTwoPLR$), so the linear model is slightly better.
+
+It does help ranking (Fig.~\ref{fig:rc}). Mapping each concept to its highest-membership term (crisp
+ablation) changes accuracy by \DAccCrisp{} points (95\% CI \DAccCrispCI), but the AURC rises from
+\AurcFuzzyUnpruned{} to \AurcCrispAlt{} (post hoc paired bootstrap, $\Delta=\DAurcCrisp$, 95\% CI
+\DAurcCrispCI). The crisp tree can output only \NDistinctCrisp{} distinct confidence values on the test
+set, against \NDistinctFuzzy{} for the fuzzy tree, so most of its ranking is arbitrary tie-breaking.
+Keeping graded memberships but letting only the strongest rule decide costs as much
+($\Delta=\DAurcWinner$, CI \DAurcWinnerCI). The ranking benefit needs both graded terms and the vote of
+all firing rules. It is a benefit relative to crisp rule bases: smooth concept models such as sparse
+logistic regression (\AurcSparseLogRegmaxprob) and gradient boosting (\AurcHistGradBoostmaxprob) rank
+cases as well as the FDT (\AurcFDToursSmarg).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_rc.pdf}
+\caption{Post hoc: risk--coverage curves on the test set for the unpruned FDT with graded memberships
+and all rules voting, the same tree with crisp terms, and the same tree with single-winner inference
+(top rule only). AURC in brackets. Curves start at 5\% coverage; below that, too few cases are answered for a stable estimate. Crisp and single-winner scores take only \NDistinctCrisp{} distinct values. InLegalBERT is shown for
+reference.}
+\label{fig:rc}
+\end{figure}
+
+\subsection{Abstention}
+On development data the grid chose $(a,b)=(0,0)$, so the typed score reduced to the margin and H3 is
+null by construction ($d=\HypHThreediff$). Forcing the evidence term in ($b=1$) raised test AURC from
+\AurcFDToursSmarg{} to \AurcEvidenceForced{} (ablation A7 in the repository). Neither rule conflict nor thin
+training evidence ranks errors better than the membership margin on this data. The FDT's AURC
+(\AurcFDToursSmarg) equals that of sparse logistic regression (H4 not supported, $d=\HypHFourdiff$) and
+is worse than InLegalBERT's (\AurcInLegalBERTmaxprob). At 80\% coverage the FDT reaches \AccEightyFDT\%
+accuracy against \AccEightyBERT\% for InLegalBERT.
+
+The FDT is well calibrated (ECE \ECEFDT) and InLegalBERT is not (ECE \ECEBERT). InLegalBERT is
+confident (mean \BertConf\%) yet predicts ``accepted'' for only \BertPredAcc\% of a balanced test set;
+after 6-epoch retraining the rate is \BertSixPredAcc\% and the same lean appears on development data.
+The abstention types are descriptive only: at 80\% coverage, \ShareConflict\% of abstained cases are
+rule conflicts, and their error rate if answered would be \ErrConflict\%, against \ErrPredicted\% for
+the cases the FDT keeps.
+
+\subsection{What the bottleneck reads}
+Fig.~\ref{fig:tree} shows the whole model. Its first split is on C13 (``court finds error below''), and
+C04 (``service matter'') only adjusts certainty factors below it. Removing the four court-reasoning
+concepts drops FDT accuracy to \AccFDTGOne\% (H6, $d=\HypHSixdiff$, $p_{\mathrm{Holm}}$ \HypHSixpholm).
+The post hoc dominance analysis (Fig.~\ref{fig:signal}) narrows this to a single concept. A logistic
+regression on C13 alone reaches \AccCThirteenOnly\%, the other 15 concepts together \AccAllButCThirteen\%,
+and no case-profile concept more than \AccBestGOneSingle\%. The FDT agrees with a single
+development-tuned threshold on C13 for \AgreeFDTCThirteen\% of test cases.
+
+Text position tells the same story. Scoring the concepts on the second half of each judgment gives
+\AccFDTSecondHalf\%, and on the first half \AccFDTFirstHalf\%: the signal is in the court's analysis,
+which ILDC keeps. An outcome-word lexicon alone reaches \AccLexicon\%. Refitting the FDT on
+\NPerm{} label permutations gives \PermAccMean\% on average (range \PermAccMin--\PermAccMax\%), which rules out
+leakage through the pipeline itself.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_tree.pdf}
+\caption{The selected FDT (\FDTrules{} rules). Each leaf shows the predicted class and its
+certainty factor (also shown by fill strength); $N$ is the fuzzy training support. R4 is close to a
+coin flip.}
+\label{fig:tree}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_signal.pdf}
+\caption{Where the concept signal lives (test accuracy; class-weighted logistic regression unless
+marked FDT). Input sets that contain C13 reach the FDT's accuracy; sets without it stay close to
+chance. Gray band: range over \NPerm{} label permutations. Dominance rows are post hoc; G1/G2, position and
+lexicon rows were registered.}
+\label{fig:signal}
+\end{figure}
+
+\subsection{Alignment with experts (exploratory)}
+H7 and H7b are not supported (Table~\ref{tab:hyp}), but the registered test could not have succeeded:
+the union of the five experts' ranked sentences covers \AlignAnyBase\% of all sentences, so random
+sentences hit it almost surely. Post hoc, against the consensus set (sentences marked by at least 3
+of 5 experts, base rate \AlignConsBase\%), \AlignConsFDT\% of FDT evidence sentences are salient
+against \AlignConsRandom\% for random sentences (difference CI \AlignConsDiffCI, $p=\AlignConsP$).
+The last sentences of each judgment do as well (\AlignConsLast\%), and for the experts' top-ranked
+sentences the FDT (\AlignROneFDT\%) is no better than random (\AlignROneRandom\%).
+
+\input{tables/tab_hyp.tex}
+
+\section{Discussion and Limitations}
+The bottleneck delivered what it was built for: \FDTrules{} readable rules, calibrated memberships
+and an abstention ranking that beats its crisp counterpart by a wide margin. That readability is also
+what reveals its main weakness. The model reads the Supreme Court's own conclusion about the decision
+under appeal and almost nothing about the profile of the case. Because ILDC removes the decision
+section but keeps the reasoning that leads to it, concept-level results on ILDC, ours included,
+measure categorisation of a written judgment. They say little about predicting an outcome before it
+is decided. Case-profile concepts of the kind we score carry almost no outcome signal on their own.
+We consider this the main finding. It is also a case for interpretable models here: InLegalBERT
+reads the last 512 tokens, where this reasoning sits, and at \BertSixAcc\% accuracy it could rely on
+the same passage without anyone noticing.
+
+For fuzzy-systems research, the result locates the benefit of fuzziness in this task. Graded terms
+and rule voting turn a coarse rule base into a fine ranking of cases, which is what an abstaining
+system needs. They do not add accuracy, and on this data rule-level conflict and support signals add
+no ranking information beyond the memberships.
+
+\textit{Construct validity.} The concepts are author-defined and model-scored, without gold
+annotation; spot-check precision was \SpotPrec\% and several G1 concepts are weak. Better case-profile
+concepts might carry more signal. \textit{Internal validity.} Ablations are refit without the
+development-selected pruning (\NAblationRules{} rather than \FDTrules{} rules); the protocol deviations are listed in
+Section~\ref{sec:setup}. InLegalBERT reads only the last 512 tokens; hierarchical encoders do better on
+ILDC~\cite{joshi2024iltur}, which would only widen the accuracy gap. \textit{External validity.}
+One court, English text, binary outcomes, judgments from 1947 to 2020. \textit{Conclusion validity.}
+One fixed test split, Holm correction over registered hypotheses, post hoc results labelled, and an
+alignment study with $n=56$ treated as exploratory.
+
+\textit{Ethics.} This is a research model and must not be used to decide cases. Abstention reduces
+the risk of over-reliance without removing it. The ILDC licence (CC-BY-NC-SA-4.0) restricts use to
+non-commercial purposes.
+
+\section{Conclusion}
+A fuzzy concept-bottleneck tree on ILDC matches crisp concept models, and TF-IDF baselines once
+near-duplicates are removed, with \FDTrules{} rules. Its graded memberships and rule voting give it a much better risk--coverage
+ranking than a crisp rule base with the same structure; rule-level
+conflict and evidence signals add nothing beyond the margin. The model's transparency shows that its
+usable signal is a single court-reasoning concept, and the audit finds three defects in the public
+data release. Next steps are fact-only inputs written before the decision, expert concept
+annotation, and fuzzy membership-based abstention on top of transformer predictions.
+
+\section*{Code and Data Availability}
+Code, configurations, the pre-registration, the decision log and every result file behind the
+tables and figures are in \RepoLink, together with the lists of removed and near-duplicate
+documents. ILDC is available from IL-TUR under CC-BY-NC-SA-4.0.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

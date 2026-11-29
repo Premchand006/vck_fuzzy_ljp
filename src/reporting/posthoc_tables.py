@@ -140,6 +140,27 @@ def posthoc_macros(mac):
         mac("BertPredAcc", f"{100 * r['test_pred_accepted_rate']:.1f}", "posthoc_bert.csv, median seed, test_pred_accepted_rate")
         mac("BertConf", f"{100 * r['mean_confidence']:.1f}", "posthoc_bert.csv, median seed, mean_confidence")
         mac("BertNLastEpoch", int(d["best_is_last_epoch"].sum()), "posthoc_bert.csv, count best_is_last_epoch")
+    d = _csv("posthoc_bert_e6")                      # P9: 6-epoch retrain (post-hoc)
+    if d is not None:
+        r = d[d["median_seed"]].iloc[0]
+        src = "posthoc_bert_e6.csv, median seed"
+        mac("BertSixSeed", int(r["seed"]), f"{src}, seed")
+        mac("BertSixDevFone", f"{100 * r['dev_macro_f1']:.1f}", f"{src}, dev_macro_f1")
+        mac("BertSixAcc", f"{100 * r['test_acc']:.1f}", f"{src}, test_acc")
+        mac("BertSixFone", f"{100 * r['test_f1']:.1f}", f"{src}, test_f1")
+        mac("BertSixECE", f"{r['ece']:.3f}", f"{src}, ece")
+        mac("BertSixPredAcc", f"{100 * r['pred_accepted_rate']:.1f}", f"{src}, pred_accepted_rate")
+        mac("BertSixMcNemarP", f"{r['mcnemar_p_vs_fdt']:.4f}", f"{src}, mcnemar_p_vs_fdt")
+        for k, s in (("Full", "full"), ("Dedup", "dedup")):
+            mac(f"BertSixDacc{k}", f"{100 * r[f'dacc_vs_fdt_{s}']:+.1f}", f"{src}, dacc_vs_fdt_{s} (points)")
+            mac(f"BertSixDacc{k}CI", f"[{100 * r[f'dacc_ci_lo_{s}']:+.1f}, {100 * r[f'dacc_ci_hi_{s}']:+.1f}]",
+                f"{src}, dacc CI {s}")
+        mac("BertSixDaccMin", f"{100 * d['dacc_vs_fdt_full'].min():+.1f}", "posthoc_bert_e6.csv, min over seeds, dacc full")
+        mac("BertSixDaccMax", f"{100 * d['dacc_vs_fdt_full'].max():+.1f}", "posthoc_bert_e6.csv, max over seeds, dacc full")
+        mac("BertSixBestEpochs", ", ".join(str(int(e)) for e in d.sort_values("seed")["best_epoch"]),
+            "posthoc_bert_e6.csv, best_epoch per seed (13, 42, 2026)")
+        mac("BertSixNLastEpoch", int((d["best_epoch"] == d["n_epochs"]).sum()),
+            "posthoc_bert_e6.csv, count best_epoch == n_epochs")
 
 
 def extra_macros(mac):

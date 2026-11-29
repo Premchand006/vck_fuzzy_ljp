@@ -122,3 +122,12 @@ Every result is labelled *post-hoc* in the paper and is never used to change the
     to check the analysis code path. Its output was printed, not saved, and the copies were deleted. It
     reproduced the registered B9 numbers (seed 42: test acc 0.686, predicted-accepted rate 0.287), so no new
     information was produced.
+- P9 outcome (29 Nov 2026; Colab run with no resumes, analysed by `python run.py posthoc`):
+  - All three seeds peaked before the cap (best epochs 5, 4, 4 for seeds 13, 42, 2026), so the 6-epoch budget is
+    not binding.
+  - Median-dev seed 2026: test accuracy 69.3% vs the FDT's 63.3%. Δacc +5.9 points [+2.8, +9.1] on the full
+    test set and +5.8 [+2.5, +9.1] de-duplicated; McNemar p = 0.0003. Across seeds, Δ ranges from +5.9 to +7.4.
+    H5's conclusion (InLegalBERT > FDT) holds and the gap is slightly larger than in the registered run (+5.2).
+  - The lean toward "rejected" persists. Predicted-accepted rate on test is 35–41%, against a true rate of 50%.
+    It is also present on dev (33–38%), so it is a property of the model, not of the test set. ECE is 0.23–0.26.
+  - Re-running P1–P8 in the same run reproduced every value exactly; only provenance columns changed.
